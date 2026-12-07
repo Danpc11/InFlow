@@ -1,0 +1,9 @@
+phi1	territory	n	median_Sigma_tau0_calibrated	median_Sigma_tau0_fitted	rms_log_sigma
+submitted (0.27 low resistance, 0.8 limb and aorta)	common carotid	31	1.09	0.92	0.219
+submitted (0.27 low resistance, 0.8 limb and aorta)	other low resistance	38	1.2	1.01	0.263
+submitted (0.27 low resistance, 0.8 limb and aorta)	limb	16	1.37	1.16	0.348
+submitted (0.27 low resistance, 0.8 limb and aorta)	aorta	7	2.42	1.94	0.342
+vessel-matched	common carotid	31	1.12	1.05	0.22
+vessel-matched	other low resistance	38	0.86	0.81	0.254
+vessel-matched	limb	16	1.24	1.17	0.35
+vessel-matched	aorta	7	2.36	2.33	0.394

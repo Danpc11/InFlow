@@ -465,6 +465,32 @@ if "limb arteries, Klein 2003" in PV.index:
 for g_ in ("aorta",):
     print("   Sigma of each aortic measurement:", [(s_.split()[0], round(float(10 ** e_), 2)) for s_, e_ in zip(species[is_aorta], Ev[is_aorta])])
 
+# ---------------------------------------------------------------- alternative pulsatility inputs (ESM table S3)
+def config_row(name, ph, w, cal_phi, phi_f):
+    Ac, _ = A_matrix(w, ph); Cc = log_tau0_cal(w, phi_low=cal_phi); ic, lc = fit(Ac, K, ALL, Cc); Ec = Ac[ic] - K[ic] * lc
+    rng_ = np.random.default_rng(11); us_ = np.unique(study); gi = [np.where(study == u)[0] for u in us_]; bs_ = []
+    for _ in range(a.boot):
+        idx = np.concatenate([gi[j] for j in rng_.integers(0, len(us_), len(us_))])
+        bs_.append(BG[fit(Ac, K, idx, Cc)[0]])              # tau0 stays calibrated on the full-sample carotid, as in canonical_results.py
+    low_ = ~is_cca & ~is_limb & ~is_aorta; med = lambda m: f"{10 ** np.median(Ec[m]):.2f}"
+    Sw = lambda r, phi: 1 + w * phi * G_tube(alpha(np.array([r]), 70.0))[0]
+    cf = (0.0033 / 0.0039) ** (BG[ic] - 1) * Sw(0.0039, phi_f) / Sw(0.0033, cal_phi)
+    return dict(configuration=name, b=BG[ic], CI95_by_study=f"{np.percentile(bs_, 2.5):.3f}-{np.percentile(bs_, 97.5):.3f}", rms_log_sigma=round(rms(Ec), 3),
+                median_Sigma_common_carotid=med(is_cca), median_Sigma_other_low_resistance=med(low_), median_Sigma_limb=med(is_limb),
+                median_Sigma_aorta=med(is_aorta), carotid_over_femoral_mean_shear=round(float(cf), 2))
+
+
+ph_kl = PH.copy(); ph_kl[is_limb] = PV["limb arteries, Klein 2003"]
+ph_ha = PH.copy(); ph_ha[artv == "abdominal aorta"] = PV["abdominal aorta"]
+CFG = [config_row("Main: phi1 measured by vessel and species", PH, W1, PHI_CCA, float(PV["limb arteries"])),
+       config_row("Limb phi1 1.68 (one healthy subject, Klein 2003)", ph_kl, W1, PHI_CCA, float(PV["limb arteries, Klein 2003"])),
+       config_row("Human infrarenal phi1 (1.87) for the aorta of every species", ph_ha, W1, PHI_CCA, float(PV["limb arteries"])),
+       config_row("One phi1 for all arteries (0.27)", np.full(n, PHI_LOW), W1, PHI_LOW, PHI_LOW),
+       config_row("First submission: 0.27 low resistance and carotid, 0.8 limb and aorta", PH_SUB, W1, PHI_LOW, PHI_LIMB),
+       config_row("Mean shear only (w1 = 0)", PH, 0.0, PHI_CCA, float(PV["limb arteries"]))]
+pd.DataFrame(CFG).to_csv(os.path.join(a.out, "revision_R1_4_configurations.tsv"), sep="\t", index=False)
+print(pd.DataFrame(CFG).to_string(index=False))
+
 # ---------------------------------------------------------------- R1.7 measured viscosity by species (Windberger et al. 2003)
 WB = pd.read_csv(os.path.join(HERE, "..", "data", "windberger2003_wbv.tsv"), sep="\t").set_index("species").WBV_94s_mPa_s
 mu_s = MU * np.array([WB[s] / WB["Homo sapiens"] for s in species])
@@ -472,6 +498,10 @@ for lab_, ph_, cal in (("submitted phi1", PH_SUB, PHI_LOW), ("vessel-matched phi
     Ax, _ = A_matrix(W1, ph_, mu=mu_s); cx = log_tau0_cal(W1, phi_low=cal); i, lt = fit(Ax, K, ALL, cx)
     print(f"R1.7 species viscosity from Windberger et al. 2003 (94 s-1, Hct 40%, relative to human), {lab_}: b = {BG[i]:.3f}, "
           f"rms log10 Sigma = {rms(Ax[i] - K[i] * lt):.3f}")
+Ax, _ = A_matrix(W1, PH, mu=mu_s); i, lt = fit(Ax, K, ALL, C29)
+T7 = pd.concat([T7.iloc[:1], pd.DataFrame([dict(viscosity="whole-blood viscosity measured in each species (Windberger et al. 2003, 94 s-1), relative to human",
+                                                 b=BG[i], rms_log_sigma=round(rms(Ax[i] - K[i] * lt), 3))]), T7.iloc[1:]], ignore_index=True)
+T7.to_csv(os.path.join(a.out, "revision_R1_7_viscosity.tsv"), sep="\t", index=False)
 print("   viscosity relative to human:", {s.split()[0]: round(float(WB[s] / WB['Homo sapiens']), 2) for s in WB.index})
 
 # ---------------------------------------------------------------- range of the first harmonic in vivo against the in vitro experiment

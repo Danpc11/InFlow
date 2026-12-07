@@ -1,0 +1,25 @@
+phi1	tau0	resampled	subset	rms_w1_0	rms_w1_2p9	difference	CI95_low	CI95_high	frac_resamples_diff_le_0
+phi1 by vessel and species (measured)	calibrated	study	all 92	0.292	0.276	0.016	-0.036	0.077	0.318
+phi1 by vessel and species (measured)	calibrated	study	alpha > 2 (n = 55)	0.285	0.251	0.034	-0.045	0.127	0.252
+phi1 by vessel and species (measured)	calibrated	study	alpha > 3 (n = 31)	0.312	0.23	0.082	-0.049	0.22	0.141
+phi1 by vessel and species (measured)	calibrated	species	all 92	0.292	0.276	0.016	-0.074	0.076	0.372
+phi1 by vessel and species (measured)	calibrated	species	alpha > 2 (n = 55)	0.285	0.251	0.034	-0.109	0.083	0.303
+phi1 by vessel and species (measured)	calibrated	species	alpha > 3 (n = 31)	0.312	0.23	0.082	-0.175	0.14	0.161
+phi1 by vessel and species (measured)	fitted	study	all 92	0.292	0.274	0.017	-0.04	0.073	0.334
+phi1 by vessel and species (measured)	fitted	study	alpha > 2 (n = 55)	0.285	0.256	0.029	-0.048	0.107	0.265
+phi1 by vessel and species (measured)	fitted	study	alpha > 3 (n = 31)	0.313	0.23	0.083	-0.045	0.201	0.11
+phi1 by vessel and species (measured)	fitted	species	all 92	0.292	0.274	0.017	-0.054	0.072	0.396
+phi1 by vessel and species (measured)	fitted	species	alpha > 2 (n = 55)	0.285	0.256	0.029	-0.075	0.082	0.348
+phi1 by vessel and species (measured)	fitted	species	alpha > 3 (n = 31)	0.313	0.23	0.083	-0.087	0.14	0.101
+one phi1 for all arteries (0.27)	calibrated	study	all 92	0.292	0.27	0.022	0.003	0.044	0.011
+one phi1 for all arteries (0.27)	calibrated	study	alpha > 2 (n = 55)	0.285	0.265	0.02	-0.01	0.054	0.169
+one phi1 for all arteries (0.27)	calibrated	study	alpha > 3 (n = 31)	0.312	0.27	0.042	-0.002	0.089	0.037
+one phi1 for all arteries (0.27)	calibrated	species	all 92	0.292	0.27	0.022	-0.0	0.033	0.025
+one phi1 for all arteries (0.27)	calibrated	species	alpha > 2 (n = 55)	0.285	0.265	0.02	-0.018	0.034	0.252
+one phi1 for all arteries (0.27)	calibrated	species	alpha > 3 (n = 31)	0.312	0.27	0.042	-0.01	0.057	0.048
+one phi1 for all arteries (0.27)	fitted	study	all 92	0.292	0.27	0.022	0.002	0.043	0.013
+one phi1 for all arteries (0.27)	fitted	study	alpha > 2 (n = 55)	0.285	0.265	0.021	-0.005	0.049	0.079
+one phi1 for all arteries (0.27)	fitted	study	alpha > 3 (n = 31)	0.313	0.27	0.043	0.001	0.079	0.019
+one phi1 for all arteries (0.27)	fitted	species	all 92	0.292	0.27	0.022	-0.003	0.033	0.07
+one phi1 for all arteries (0.27)	fitted	species	alpha > 2 (n = 55)	0.285	0.265	0.021	-0.012	0.037	0.211
+one phi1 for all arteries (0.27)	fitted	species	alpha > 3 (n = 31)	0.313	0.27	0.043	-0.011	0.066	0.044

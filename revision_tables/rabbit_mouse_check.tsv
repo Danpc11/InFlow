@@ -1,0 +1,7 @@
+b	species	radius_mm	model_mean_WSS_Pa	setpoint_ratio_vs_human_CCA
+0.7	mouse	0.62	4.48	2.18
+0.7	rabbit	1.4	2.91	1.45
+0.74	mouse	0.62	4.05	1.97
+0.74	rabbit	1.4	2.77	1.39
+0.75	mouse	0.62	3.95	1.92
+0.75	rabbit	1.4	2.74	1.37

@@ -1,0 +1,5 @@
+artery	n	n_species	data_WSS_exponent	data_WSS_exponent_CI95_by_study	data_radius_exponent	data_flow_exponent	model_WSS_exponent	model_radius_exponent	model_WSS_exponent_w1_0	WBE_WSS_exponent	WBE_radius_exponent
+abdominal aorta	7	5	-0.47	-1.12 to -0.35	0.41	0.76	-0.31	0.35	-0.16	-0.375	0.375
+common carotid	31	6	-0.14	-0.22 to -0.08	0.31	0.8	-0.16	0.3	-0.16	-0.375	0.375
+internal carotid	7	1					-0.13	0.29	-0.16	-0.375	0.375
+femoral	7	5	-0.49	-0.85 to -0.29	0.43	0.8	-0.17	0.31	-0.16	-0.375	0.375

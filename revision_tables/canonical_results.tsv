@@ -1,0 +1,2 @@
+law	w	b	b_CI95_by_study	rms_log_sigma	rms_log10_flow	flow_factor	frac_within_2x	frac_within_3x	sd_log_sigma	sd_log_raw_wss	variance_removed_pct	median_sigma_low_high	n_coronary_r075_2mm	n_retinal_r30_60um	human_CCA_mean_WSS_Pa	human_CCA_sensed_over_mean	carotid_over_femoral_WSS	setpoint_mouse_vs_human	setpoint_rabbit_vs_human
+harmonic	2.9	0.74	0.640-0.805	0.276	0.301	2.0	0.71	0.87	0.275	0.43	59.0	0.94 / 1.39	2.59	2.63	1.74	3.19	2.02	1.97	1.39

@@ -1,0 +1,9 @@
+model	fitted_parameters	rms_in_sample	rms_leave_one_species_out	rms_leave_one_study_out	factor_leave_one_species_out	rms_LOSO_alpha_gt3	rms_LOSO_alpha_le3
+Murray's law (b = 1, mean shear; tau0 calibrated)	0	0.491	0.51	0.491	3.24	0.534	0.498
+Target law, mean shear only (w1 = 0); b fitted, tau0 calibrated	1	0.292	0.298	0.3	1.99	0.337	0.276
+Target law, mean shear only (w1 = 0); b and tau0 fitted	2	0.292	0.299	0.305	1.99	0.338	0.277
+Target law, first harmonic (w1 = 2.9); b fitted, tau0 calibrated	1	0.276	0.303	0.285	2.01	0.281	0.313
+Target law, first harmonic (w1 = 2.9); b and tau0 fitted	2	0.274	0.3	0.285	1.99	0.276	0.311
+Allometric regression, log Q on log r	2	0.292	0.301	0.307	2.0	0.339	0.279
+Quadratic regression, log Q on log r	3	0.264	0.308	0.304	2.03	0.312	0.305
+Regression, log Q on log r and log M	3	0.291	0.302	0.311	2.0	0.34	0.28

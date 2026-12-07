@@ -1,0 +1,10 @@
+species	n	rms_target_law	rms_allometric	rms_murray
+Bos taurus	3	0.117	0.272	0.213
+Canis familiaris	5	0.274	0.199	0.284
+Equus caballus	8	0.417	0.416	0.449
+Felis catus	1	0.414	0.493	0.752
+Homo sapiens	43	0.262	0.315	0.466
+Macaca fascicularis	2	0.419	0.048	0.12
+Mus musculus	6	0.317	0.275	0.668
+Oryctolagus cuniculus	11	0.354	0.289	0.439
+Rattus norvegicus	13	0.297	0.222	0.738

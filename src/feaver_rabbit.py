@@ -52,13 +52,14 @@ from sigma_exact_lib import G_tube, alpha_of
 D = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "seymour2019_points.tsv"), sep="\t")
 hc = D[(D.species == "Homo sapiens") & (D.artery == "common carotid")]
 RC, QC = float(hc.r.median()) / 100, float(hc.Q.median()) * 1e-6
-PHI = 1.32
-def sf(r, hr, phi): return float(1 + phi * G_tube(alpha_of(r, hr))[0])
+import sensing as SN
+PHI = SN.PHI_TREE
+def sf(r, hr, phi): return float(1 + SN.W1 * phi * G_tube(alpha_of(r, hr))[0])
 SA.sensed_factor = sf
 out = []
-for b in (0.70, 0.75):
+for b in (0.70, SN.B, 0.75):
     g = np.log2(SA.Q_H / QC); L = SA.L0_H * 2 ** (-g / 3)
-    tau0 = 4 * SA.MU * QC / (np.pi * RC ** 3) * sf(RC, 70, PHI) / (RC ** (b - 1) * L ** ((b - 1) / 2))
+    tau0 = 4 * SA.MU * QC / (np.pi * RC ** 3) * sf(RC, 70, SN.PHI_CAL) / (RC ** (b - 1) * L ** ((b - 1) / 2))
     OS = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "other_species_aorta.tsv"), sep="\t")
     for sp, M, r in zip(OS.species, OS.body_mass_kg, OS.lumen_radius_mm / 1000):
         t = SA.tree(M, b, PHI, 0, tau0, g_step=0.25)

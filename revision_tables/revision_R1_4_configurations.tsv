@@ -1,0 +1,7 @@
+configuration	b	CI95_by_study	rms_log_sigma	median_Sigma_common_carotid	median_Sigma_other_low_resistance	median_Sigma_limb	median_Sigma_aorta	carotid_over_femoral_mean_shear
+Main: phi1 measured by vessel and species	0.74	0.640-0.805	0.276	1.12	0.86	1.24	2.36	2.02
+Limb phi1 1.68 (one healthy subject, Klein 2003)	0.73	0.615-0.795	0.294	1.11	0.85	1.74	2.28	2.93
+Human infrarenal phi1 (1.87) for the aorta of every species	0.735	0.630-0.800	0.284	1.12	0.85	1.24	3.49	2.02
+One phi1 for all arteries (0.27)	0.7	0.610-0.755	0.27	1.11	1.23	0.74	1.10	1.13
+First submission: 0.27 low resistance and carotid, 0.8 limb and aorta	0.68	0.570-0.740	0.273	1.09	1.20	1.37	2.42	2.37
+Mean shear only (w1 = 0)	0.655	0.535-0.710	0.292	1.20	1.27	0.80	0.87	1.06

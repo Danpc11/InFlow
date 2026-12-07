@@ -51,9 +51,9 @@ def mu_rel_vitro(D):
 def mu_rel_vivo(D):
     """In vivo apparent viscosity: an endothelial surface layer of thickness W reduces the hydrodynamic
     diameter, D_ph = D - 2W, and mu = mu_vitro(D_ph) (D/D_ph)^4. W = W_max (D - D_off)/(D + D_crit - 2 D_off) for
-    D > D_off, with W_max = 2.6, D_off = 2.4, D_crit = 10.5 um (hematocrit-independent part of the Pries & Secomb
-    2005 description; approximate)."""
-    W = np.where(D > 2.4, 2.6 * (D - 2.4) / (D + 10.5 - 4.8), 0.0)
+    D > D_off, with W_max = 2.6, D_off = 2.4, D_50 = 100 um (Pries & Secomb 2005, Eq. 8, asymptotic layer; the peak term
+    W_peak is omitted)."""
+    W = np.where(D > 2.4, 2.6 * (D - 2.4) / (D + 100.0 - 4.8), 0.0)
     Dph = np.maximum(D - 2 * W, 1.0)
     return mu_rel_vitro(Dph) * (D / Dph) ** 4
 

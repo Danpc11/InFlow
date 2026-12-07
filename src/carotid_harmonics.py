@@ -60,7 +60,8 @@ T = pd.DataFrame(rows); os.makedirs(a.out, exist_ok=True); T.to_csv(os.path.join
 pd.set_option("display.width", 300); print(T.to_string(index=False))
 y_ = T[(T.vessel == "ICA") & (T.group == "young")].iloc[0]; o_ = T[(T.vessel == "ICA") & (T.group == "older")].iloc[0]
 ratio = y_.sensed_over_mean / o_.sensed_over_mean
-b = 0.675
+import sensing as SN
+b = SN.B
 print(f"\nICA older vs young at the same target (S = tau_mean + {a.w1} |tau_hat1|): mean WSS ratio {ratio:.3f}; "
       f"radius ratio at fixed flow {ratio ** (-1 / (2 + b)):.3f}, with flow 245/274 {(ratio ** -1 * 245 / 274) ** (1 / (2 + b)):.3f} "
       f"(b = {b}; local approximation, target held at the young radius -- the full equilibrium is work-plan item 4)")

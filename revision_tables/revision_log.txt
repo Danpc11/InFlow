@@ -1,0 +1,209 @@
+baseline: b = 0.740, rms log10 Sigma = 0.276; w1 = 0: b = 0.655, rms = 0.292; Murray: rms = 0.491; n(alpha > 2) = 55, n(alpha > 3) = 31
+at b = 0.675: rms = 0.285 (canonical_results.py: 0.273)
+Target law, mean shear only (w1 = 0); b and tau0 fitted: b = 0.655
+Target law, first harmonic (w1 = 2.9); b and tau0 fitted: b = 0.760
+allometric regression: log10 Q = 1.116 + 2.496 log10 r (SI units); 2 + b = 2.740
+
+R1.1 cross-validation (rms of log10 measured/predicted flow)
+                                                            model  fitted_parameters  rms_in_sample  rms_leave_one_species_out  rms_leave_one_study_out  factor_leave_one_species_out  rms_LOSO_alpha_gt3  rms_LOSO_alpha_le3
+               Murray's law (b = 1, mean shear; tau0 calibrated)                  0          0.491                      0.510                    0.491                          3.24               0.534               0.498
+ Target law, mean shear only (w1 = 0); b fitted, tau0 calibrated                  1          0.292                      0.298                    0.300                          1.99               0.337               0.276
+         Target law, mean shear only (w1 = 0); b and tau0 fitted                  2          0.292                      0.299                    0.305                          1.99               0.338               0.277
+Target law, first harmonic (w1 = 2.9); b fitted, tau0 calibrated                  1          0.276                      0.303                    0.285                          2.01               0.281               0.313
+        Target law, first harmonic (w1 = 2.9); b and tau0 fitted                  2          0.274                      0.300                    0.285                          1.99               0.276               0.311
+                           Allometric regression, log Q on log r                  2          0.292                      0.301                    0.307                          2.00               0.339               0.279
+                            Quadratic regression, log Q on log r                  3          0.264                      0.308                    0.304                          2.03               0.312               0.305
+                            Regression, log Q on log r and log M                  3          0.291                      0.302                    0.311                          2.00               0.340               0.280
+
+b with each species left out
+              left_out  n  b_tau0_calibrated  b_tau0_fitted
+           Bos taurus  3              0.740          0.755
+     Canis familiaris  5              0.740          0.750
+       Equus caballus  8              0.740          0.755
+          Felis catus  1              0.730          0.745
+         Homo sapiens 43              0.785          0.785
+  Macaca fascicularis  2              0.740          0.755
+         Mus musculus  6              0.750          0.765
+Oryctolagus cuniculus 11              0.750          0.760
+    Rattus norvegicus 13              0.770          0.785
+b with each study left out: tau0 calibrated 0.690-0.770; tau0 fitted 0.735-0.770
+
+out-of-sample error by left-out species
+                         n  rms_target_law  rms_allometric  rms_murray
+species                                                              
+Bos taurus              3           0.117           0.272       0.213
+Canis familiaris        5           0.274           0.199       0.284
+Equus caballus          8           0.417           0.416       0.449
+Felis catus             1           0.414           0.493       0.752
+Homo sapiens           43           0.262           0.315       0.466
+Macaca fascicularis     2           0.419           0.048       0.120
+Mus musculus            6           0.317           0.275       0.668
+Oryctolagus cuniculus  11           0.354           0.289       0.439
+Rattus norvegicus      13           0.297           0.222       0.738
+
+R1.3 paired cluster bootstrap, rms(w1 = 0) - rms(w1 = 2.9); b refitted for each law in every resample
+                                  phi1       tau0 resampled             subset  rms_w1_0  rms_w1_2p9  difference  CI95_low  CI95_high  frac_resamples_diff_le_0
+phi1 by vessel and species (measured) calibrated     study             all 92     0.292       0.276       0.016    -0.036      0.077                     0.318
+phi1 by vessel and species (measured) calibrated     study alpha > 2 (n = 55)     0.285       0.251       0.034    -0.045      0.127                     0.252
+phi1 by vessel and species (measured) calibrated     study alpha > 3 (n = 31)     0.312       0.230       0.082    -0.049      0.220                     0.141
+phi1 by vessel and species (measured) calibrated   species             all 92     0.292       0.276       0.016    -0.074      0.076                     0.372
+phi1 by vessel and species (measured) calibrated   species alpha > 2 (n = 55)     0.285       0.251       0.034    -0.109      0.083                     0.303
+phi1 by vessel and species (measured) calibrated   species alpha > 3 (n = 31)     0.312       0.230       0.082    -0.175      0.140                     0.161
+phi1 by vessel and species (measured)     fitted     study             all 92     0.292       0.274       0.017    -0.040      0.073                     0.334
+phi1 by vessel and species (measured)     fitted     study alpha > 2 (n = 55)     0.285       0.256       0.029    -0.048      0.107                     0.265
+phi1 by vessel and species (measured)     fitted     study alpha > 3 (n = 31)     0.313       0.230       0.083    -0.045      0.201                     0.110
+phi1 by vessel and species (measured)     fitted   species             all 92     0.292       0.274       0.017    -0.054      0.072                     0.396
+phi1 by vessel and species (measured)     fitted   species alpha > 2 (n = 55)     0.285       0.256       0.029    -0.075      0.082                     0.348
+phi1 by vessel and species (measured)     fitted   species alpha > 3 (n = 31)     0.313       0.230       0.083    -0.087      0.140                     0.101
+     one phi1 for all arteries (0.27) calibrated     study             all 92     0.292       0.270       0.022     0.003      0.044                     0.011
+     one phi1 for all arteries (0.27) calibrated     study alpha > 2 (n = 55)     0.285       0.265       0.020    -0.010      0.054                     0.169
+     one phi1 for all arteries (0.27) calibrated     study alpha > 3 (n = 31)     0.312       0.270       0.042    -0.002      0.089                     0.037
+     one phi1 for all arteries (0.27) calibrated   species             all 92     0.292       0.270       0.022    -0.000      0.033                     0.025
+     one phi1 for all arteries (0.27) calibrated   species alpha > 2 (n = 55)     0.285       0.265       0.020    -0.018      0.034                     0.252
+     one phi1 for all arteries (0.27) calibrated   species alpha > 3 (n = 31)     0.312       0.270       0.042    -0.010      0.057                     0.048
+     one phi1 for all arteries (0.27)     fitted     study             all 92     0.292       0.270       0.022     0.002      0.043                     0.013
+     one phi1 for all arteries (0.27)     fitted     study alpha > 2 (n = 55)     0.285       0.265       0.021    -0.005      0.049                     0.079
+     one phi1 for all arteries (0.27)     fitted     study alpha > 3 (n = 31)     0.313       0.270       0.043     0.001      0.079                     0.019
+     one phi1 for all arteries (0.27)     fitted   species             all 92     0.292       0.270       0.022    -0.003      0.033                     0.070
+     one phi1 for all arteries (0.27)     fitted   species alpha > 2 (n = 55)     0.285       0.265       0.021    -0.012      0.037                     0.211
+     one phi1 for all arteries (0.27)     fitted   species alpha > 3 (n = 31)     0.313       0.270       0.043    -0.011      0.066                     0.044
+b, 95% CI by study: tau0 calibrated 0.740 (0.635-0.800); tau0 fitted 0.760 (0.630-0.825); fraction of resamples with b >= 1: 0.000 / 0.000
+   out-of-sample rms, allometric regression minus target law (w1 = 2.9, tau0 calibrated), resampling study: leave-one-study-out +0.022 (-0.034 to +0.091); leave-one-species-out -0.002 (-0.066 to +0.073)
+b, 95% CI by species: tau0 calibrated 0.740 (0.690-0.830); tau0 fitted 0.760 (0.725-0.860); fraction of resamples with b >= 1: 0.000 / 0.000
+   out-of-sample rms, allometric regression minus target law (w1 = 2.9, tau0 calibrated), resampling species: leave-one-study-out +0.022 (-0.064 to +0.075); leave-one-species-out -0.002 (-0.070 to +0.036)
+
+R1.5 Sigma by species
+                         n  body_mass_kg  median_Sigma  median_mean_WSS_Pa
+species                                                                  
+Mus musculus            6         0.022         1.687               5.884
+Rattus norvegicus      13         0.330         1.246               5.647
+Felis catus             1         2.900         0.416               6.665
+Oryctolagus cuniculus  11         3.500         0.944               2.259
+Macaca fascicularis     2         5.800         2.286               1.519
+Canis familiaris        5        24.000         1.562               1.957
+Homo sapiens           43        58.000         0.851               1.474
+Equus caballus          8       498.000         1.536               1.229
+Bos taurus              3       508.000         1.121               1.622
+species medians: Sigma 0.42-2.29 (5.5-fold); mean WSS 1.23-6.67 Pa (5.4-fold); species with n >= 5: Sigma 0.85-1.69
+sd log10 Sigma = 0.275; sd log10 WSS = 0.430; variance removed = 59%
+between-species share of variance: log WSS 0.31, log Sigma 0.15
+species with n >= 5: median WSS 1.23-5.88 Pa (4.8-fold); median Sigma 0.85-1.69 (2.0-fold)
+slope of log10 WSS on log10 M: -0.192 (95% CI by study -0.267 to -0.115)
+slope of log10 Sigma on log10 M: -0.039 (95% CI by study -0.098 to +0.020)
+                 n  median_Sigma
+territory                       
+aorta            7          2.36
+limb            16          1.24
+low resistance  69          0.94
+
+R1.4 sensitivity to phi1 (n: low 69, limb 16, aorta 7)
+  phi1_aorta  phi1_limb     b  rms_log_sigma  median_Sigma_low  median_Sigma_limb  median_Sigma_aorta
+      0.274      0.274 0.760          0.299              0.98               0.53                0.72
+      0.274      0.600 0.750          0.278              0.95               0.82                0.73
+      0.274      0.800 0.745          0.277              0.95               0.99                0.73
+      0.274      1.000 0.740          0.279              0.94               1.16                0.73
+      0.274      1.600 0.725          0.296              0.92               1.67                0.74
+      0.500      0.274 0.760          0.288              0.98               0.53                1.11
+      0.500      0.600 0.750          0.266              0.95               0.82                1.11
+      0.500      0.800 0.745          0.265              0.95               0.99                1.12
+      0.500      1.000 0.740          0.267              0.94               1.16                1.12
+      0.500      1.600 0.730          0.285              0.93               1.68                1.13
+      0.800      0.274 0.765          0.285              0.99               0.53                1.61
+      0.800      0.600 0.750          0.264              0.95               0.82                1.63
+      0.800      0.800 0.745          0.262              0.95               0.99                1.63
+      0.800      1.000 0.740          0.265              0.94               1.16                1.63
+      0.800      1.600 0.730          0.283              0.93               1.68                1.64
+      1.000      0.274 0.765          0.287              0.99               0.53                1.95
+      1.000      0.600 0.750          0.265              0.95               0.82                1.97
+      1.000      0.800 0.745          0.264              0.95               0.99                1.97
+      1.000      1.000 0.740          0.266              0.94               1.16                1.98
+      1.000      1.600 0.730          0.284              0.93               1.68                1.99
+      1.500      0.274 0.765          0.295              0.99               0.53                2.80
+      1.500      0.600 0.750          0.274              0.95               0.82                2.82
+      1.500      0.800 0.745          0.272              0.95               0.99                2.83
+      1.500      1.000 0.740          0.275              0.94               1.16                2.84
+      1.500      1.600 0.730          0.292              0.93               1.68                2.85
+      2.000      0.274 0.760          0.304              0.98               0.53                3.65
+      2.000      0.600 0.750          0.284              0.95               0.82                3.67
+      2.000      0.800 0.745          0.283              0.95               0.99                3.68
+      2.000      1.000 0.740          0.285              0.94               1.16                3.69
+      2.000      1.600 0.730          0.302              0.93               1.68                3.71
+b over the grid: 0.725-0.765
+
+phi1 of the low-resistance territory (also used for coronary-sized vessels, r 0.75-2 mm)
+  phi1_low     b  rms_log_sigma  coronary_flow_diameter_exponent
+    0.150 0.665          0.297                             2.50
+    0.274 0.680          0.273                             2.51
+    0.400 0.695          0.262                             2.53
+    0.577 0.710          0.258                             2.54
+    0.800 0.725          0.264                             2.55
+    1.000 0.730          0.275                             2.56
+
+R1.2 body-mass exponents (flow fraction of the model tree is fixed across species, Q0 ~ M^0.75)
+           artery  n  n_species  data_WSS_exponent data_WSS_exponent_CI95_by_study  data_radius_exponent  data_flow_exponent  model_WSS_exponent  model_radius_exponent  model_WSS_exponent_w1_0  WBE_WSS_exponent  WBE_radius_exponent
+ abdominal aorta  7          5              -0.47                  -1.12 to -0.35                  0.41                0.76               -0.31                   0.35                    -0.16            -0.375                0.375
+  common carotid 31          6              -0.14                  -0.22 to -0.08                  0.31                0.80               -0.16                   0.30                    -0.16            -0.375                0.375
+internal carotid  7          1                NaN                                                   NaN                 NaN               -0.13                   0.29                    -0.16            -0.375                0.375
+         femoral  7          5              -0.49                  -0.85 to -0.29                  0.43                0.80               -0.17                   0.31                    -0.16            -0.375                0.375
+flow-radius exponent: pooled 2.50; within species (species fixed effects) 2.49; target law with mean shear, (2 + b)/(1 + (1 - b)/6): 2.51 at b = 0.655 and 2.63 at b = 0.740; Murray 3; area-preserving (WBE large vessels) 2
+   residual of target law: slope on log10 M = -0.039
+   residual of allometric regression: slope on log10 M = -0.018
+
+R1.7 viscosity
+                                                                  viscosity                              b rms_log_sigma
+                                                   constant 4 mPa s (main)                           0.74         0.276
+                                  Pries et al. 1992, in vitro, by diameter                          0.785         0.289
+Pries & Secomb 2005, in vivo (asymptotic layer, D50 = 100 um), by diameter                          0.775         0.287
+                 species-specific, random, sd 10% (human fixed), 500 draws 0.740 (2.5-97.5%: 0.720-0.760)              
+                 species-specific, random, sd 20% (human fixed), 500 draws 0.740 (2.5-97.5%: 0.705-0.775)              
+radius range 3.7 um - 11.2 mm; n with r < 150 um: 6
+
+R1.8 radius error added to the measured radii (b re-estimated; baseline b = 0.740)
+  added_radius_error_sd_pct  mean_b  shift_in_b    b_2p5   b_97p5
+                         5   0.737      -0.003 0.710000 0.767625
+                        10   0.729      -0.011 0.670000 0.780000
+                        20   0.713      -0.027 0.617375 0.807625
+sd of log10 r across the 92 measurements = 0.63 (a 10% error is 0.041)
+aortic measurements: [('abdominal aorta', 'Homo', 1.87), ('abdominal aorta', 'Mus', 1.0), ('abdominal aorta', 'Rattus', 1.18), ('abdominal aorta', 'Canis', 1.87), ('abdominal aorta', 'Homo', 1.87), ('abdominal aorta', 'Macaca', 1.87), ('supraceliac aorta', 'Homo', 1.28)]
+
+R1.4 vessel-matched phi1: b = 0.740 (tau0 calibrated), rms log10 Sigma = 0.276, variance removed = 59%; tau0 fitted: b = 0.760, rms = 0.274
+first submission: b = 0.680, rms = 0.273
+                                               phi1            territory  n  median_Sigma_tau0_calibrated  median_Sigma_tau0_fitted  rms_log_sigma
+submitted (0.27 low resistance, 0.8 limb and aorta)       common carotid 31                          1.09                      0.92          0.219
+submitted (0.27 low resistance, 0.8 limb and aorta) other low resistance 38                          1.20                      1.01          0.263
+submitted (0.27 low resistance, 0.8 limb and aorta)                 limb 16                          1.37                      1.16          0.348
+submitted (0.27 low resistance, 0.8 limb and aorta)                aorta  7                          2.42                      1.94          0.342
+                                     vessel-matched       common carotid 31                          1.12                      1.05          0.220
+                                     vessel-matched other low resistance 38                          0.86                      0.81          0.254
+                                     vessel-matched                 limb 16                          1.24                      1.17          0.350
+                                     vessel-matched                aorta  7                          2.36                      2.33          0.394
+   by study: b 95% CI 0.645-0.800; rms(w1 = 0) - rms(w1 = 2.9): all +0.016 (-0.040 to +0.080); alpha > 3 +0.082 (-0.055 to +0.225)
+   by species: b 95% CI 0.690-0.820; rms(w1 = 0) - rms(w1 = 2.9): all +0.016 (-0.072 to +0.074); alpha > 3 +0.082 (-0.163 to +0.137)
+   out of sample: leave one species out 0.303, leave one study out 0.285 (allometric regression 0.301, 0.307)
+   predicted carotid-to-femoral ratio of mean shear: 2.02 with the measured waveforms (submitted: 2.37); measured 2.2-4.3 (ref. 6), 3.0 (Song et al. 2022)
+   sensed / mean shear at the human common carotid: 3.22 (submitted 2.15); common femoral 6.21; infrarenal aorta (r 6.5 mm) 14.84
+   sensitivity, limb phi1 = 1.675 (Klein 2003): b = 0.730, rms = 0.294, median Sigma limb = 1.74; carotid-to-femoral ratio 2.93
+   Sigma of each aortic measurement: [('Homo', 1.36), ('Mus', 2.36), ('Rattus', 3.52), ('Canis', 3.48), ('Homo', 0.82), ('Macaca', 3.76), ('Homo', 0.98)]
+                                                        configuration     b CI95_by_study  rms_log_sigma median_Sigma_common_carotid median_Sigma_other_low_resistance median_Sigma_limb median_Sigma_aorta  carotid_over_femoral_mean_shear
+                            Main: phi1 measured by vessel and species 0.740   0.640-0.805          0.276                        1.12                              0.86              1.24               2.36                             2.02
+                     Limb phi1 1.68 (one healthy subject, Klein 2003) 0.730   0.615-0.795          0.294                        1.11                              0.85              1.74               2.28                             2.93
+          Human infrarenal phi1 (1.87) for the aorta of every species 0.735   0.630-0.800          0.284                        1.12                              0.85              1.24               3.49                             2.02
+                                     One phi1 for all arteries (0.27) 0.700   0.610-0.755          0.270                        1.11                              1.23              0.74               1.10                             1.13
+First submission: 0.27 low resistance and carotid, 0.8 limb and aorta 0.680   0.570-0.740          0.273                        1.09                              1.20              1.37               2.42                             2.37
+                                             Mean shear only (w1 = 0) 0.655   0.535-0.710          0.292                        1.20                              1.27              0.80               0.87                             1.06
+R1.7 species viscosity from Windberger et al. 2003 (94 s-1, Hct 40%, relative to human), submitted phi1: b = 0.700, rms log10 Sigma = 0.275
+R1.7 species viscosity from Windberger et al. 2003 (94 s-1, Hct 40%, relative to human), vessel-matched phi1: b = 0.760, rms log10 Sigma = 0.277
+   viscosity relative to human: {'Homo': 1.0, 'Equus': 0.86, 'Canis': 0.93, 'Felis': 0.74, 'Rattus': 1.05, 'Bos': 0.8, 'Oryctolagus': 0.67, 'Mus': 0.81, 'Macaca': 1.0}
+
+First harmonic of wall shear in vivo: median 1.09 Pa, range 0.11-11.6 Pa; 89 of 92 measurements exceed the largest amplitude tested in vitro (0.30 Pa; Feaver et al. 2013)
+                        n  median    max
+species                                 
+Bos taurus              3    0.80   0.88
+Canis familiaris        5    1.15   3.59
+Equus caballus          8    1.17   4.77
+Felis catus             1    1.83   1.83
+Homo sapiens           43    0.75   1.80
+Macaca fascicularis     2    3.26   4.55
+Mus musculus            6    3.74   5.58
+Oryctolagus cuniculus  11    1.22  11.57
+Rattus norvegicus      13    4.38   6.72

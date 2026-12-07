@@ -1,0 +1,7 @@
+viscosity	b	rms_log_sigma
+constant 4 mPa s (main)	0.74	0.276
+whole-blood viscosity measured in each species (Windberger et al. 2003, 94 s-1), relative to human	0.76	0.277
+Pries et al. 1992, in vitro, by diameter	0.785	0.289
+Pries & Secomb 2005, in vivo (asymptotic layer, D50 = 100 um), by diameter	0.775	0.287
+species-specific, random, sd 10% (human fixed), 500 draws	0.740 (2.5-97.5%: 0.720-0.760)	
+species-specific, random, sd 20% (human fixed), 500 draws	0.740 (2.5-97.5%: 0.705-0.775)	

@@ -7,7 +7,7 @@ HR ~ M^(-1/4). Here cardiac output follows a metabolic law with local exponent p
 
 Scenarios for p(M): Kleiber 3/4; Rubner 2/3; curved: p rises from 2/3 to 3/4 with a logistic in ln M centred at 10 kg
 (width 1.5 in ln M), anchored at the human value.
-Canonical sensing: S = tau_mean (1 + w phi G), w = 0.4, phi = 1.32 / 5.56, carotid calibration.
+Sensing: S = tau_mean (1 + w1 phi1 G), w1 = 2.9, phi1 by vessel (src/sensing.py), carotid calibration.
 
     python3 src/metabolic_curvature.py --out results
 """
@@ -16,17 +16,17 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import systemic_allometry as SA
 from sigma_exact_lib import G_tube, alpha_of
+import sensing as SN
 
 ap = argparse.ArgumentParser(); ap.add_argument("--out", default="results"); ap.add_argument("--boot", type=int, default=300)
 a = ap.parse_args()
-W = 0.4
+W = SN.W1
 HIGH = {"femoral", "superficial femoral", "brachial", "iliac", "interdigital", "lateral digital", "abdominal aorta", "supraceliac aorta"}
-PHI_LOW = 1.9 / float(G_tube(alpha_of(0.0033, 70))[0])
-PHI_HIGH = float(np.mean([9.0 / G_tube(alpha_of(0.0039, 70))[0], 6.2 / G_tube(alpha_of(0.0020, 70))[0]]))
+PHI_LOW, PHI_CAL = SN.PHI_TREE, SN.PHI_CAL
 D = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "seymour2019_points.tsv"), sep="\t")
 high = D.artery.str.strip().isin(HIGH).values
 rS = D.r.values / 100; QS = D.Q.values * 1e-6; tau = 4 * SA.MU * QS / (np.pi * rS ** 3)
-phis = np.where(high, PHI_HIGH, PHI_LOW)
+phis = SN.phis_for(D)
 hc = D[(D.species == "Homo sapiens") & (D.artery == "common carotid")]
 RC, QC = float(hc.r.median()) / 100, float(hc.Q.median()) * 1e-6
 small = (D.M < 10).values
@@ -59,7 +59,7 @@ def tree(M, b, tau0, scen, step=0.5):
 def log_sigma(b, scen):
     sf = lambda r, h, phi: float(1 + W * phi * G_tube(alpha_of(r, h))[0]); SA.sensed_factor = sf; SA.VISC = "constant"
     gC = np.log2(SA.Q_H / QC); LC = SA.L0_H * 2 ** (-gC / 3)
-    tau0 = 4 * SA.MU * QC / (np.pi * RC ** 3) * sf(RC, 70, PHI_LOW) / (RC ** (b - 1) * LC ** ((b - 1) / 2))
+    tau0 = 4 * SA.MU * QC / (np.pi * RC ** 3) * sf(RC, 70, PHI_CAL) / (RC ** (b - 1) * LC ** ((b - 1) / 2))
     out = np.empty(len(D))
     for M in D.M.unique():
         m = (D.M == M).values
@@ -70,7 +70,7 @@ def log_sigma(b, scen):
     return out
 
 
-bgrid = np.round(np.arange(0.45, 1.001, 0.025), 3)
+bgrid = np.round(np.arange(0.45, 1.001, 0.005), 3)
 rng = np.random.default_rng(13); studies = D.study.values; us = np.unique(studies)
 rows = []
 for scen in ("Kleiber 3/4", "Rubner 2/3", "curved 2/3 -> 3/4 (break 10 kg)"):

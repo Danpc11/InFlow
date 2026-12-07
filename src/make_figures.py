@@ -13,6 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import systemic_allometry as SA
+import sensing as SN
 from sigma_exact_lib import G_tube, alpha_of
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -21,15 +22,14 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "axes.title
                      "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False, "legend.fontsize": 6.5,
                      "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "savefig.dpi": 300})
 C = dict(blue="#1F5FA8", orange="#C0392B", green="#2E8B57", red="#B2182B", purple="#4A90C8", grey="#7F7F7F", sky="#A8C8E6")
-W, B = 0.4, 0.675
+W, B = SN.W1, SN.B
 HIGH = {"femoral", "superficial femoral", "brachial", "iliac", "interdigital", "lateral digital", "abdominal aorta", "supraceliac aorta"}
-PHI_LOW = 1.9 / float(G_tube(alpha_of(0.0033, 70))[0])
-PHI_HIGH = float(np.mean([9.0 / G_tube(alpha_of(0.0039, 70))[0], 6.2 / G_tube(alpha_of(0.0020, 70))[0]]))
+PHI_LOW, PHI_CAL, PHI_HIGH = SN.PHI_TREE, SN.PHI_CAL, SN.PHI_LIMB
 D = pd.read_csv(os.path.join(ROOT, "data", "seymour2019_points.tsv"), sep="\t")
 high = D.artery.str.strip().isin(HIGH).values
 rS = D.r.values / 100; QS = D.Q.values * 1e-6; tau = 4 * SA.MU * QS / (np.pi * rS ** 3)
 hrD = SA.HR_H * (D.M.values / SA.M_H) ** -0.25; GS = G_tube(alpha_of(rS, hrD))
-phis = np.where(high, PHI_HIGH, PHI_LOW)
+phis = SN.phis_for(D)
 hc = D[(D.species == "Homo sapiens") & (D.artery == "common carotid")]
 RC, QC = float(hc.r.median()) / 100, float(hc.Q.median()) * 1e-6
 LC = SA.L0_H * 2 ** (-np.log2(SA.Q_H / QC) / 3)
@@ -40,7 +40,7 @@ SPC = {"Mus musculus": "mouse", "Rattus norvegicus": "rat", "Oryctolagus cunicul
 def setup(b, w):
     sf = lambda r, h, phi: float(1 + w * phi * G_tube(alpha_of(r, h))[0])
     SA.sensed_factor = sf; SA.VISC = "constant"
-    return 4 * SA.MU * QC / (np.pi * RC ** 3) * sf(RC, 70, PHI_LOW) / (RC ** (b - 1) * LC ** ((b - 1) / 2))
+    return 4 * SA.MU * QC / (np.pi * RC ** 3) * sf(RC, 70, PHI_CAL) / (RC ** (b - 1) * LC ** ((b - 1) / 2))
 
 
 def trees(b, w, step=0.5):
@@ -61,7 +61,7 @@ def sigma_and_pred(b, w):
 
 
 print("computing profiles ...", flush=True)
-bgrid = np.round(np.arange(0.50, 1.001, 0.025), 3)
+bgrid = np.round(np.arange(0.50, 1.001, 0.01), 3)
 prof = {}
 for lab, w in (("pulsatile sensing", W), ("mean shear only", 0.0)):
     prof[lab] = np.array([np.sqrt((sigma_and_pred(b, w)[0] ** 2).mean()) for b in bgrid])
@@ -87,7 +87,7 @@ ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="0.75", mec="k", mew=0.
 ax = fig.add_subplot(gs[0, 1]); ax.axis("off")
 ax.set_title("B  One target, sensed through the pulse", loc="left", fontweight="bold")
 boxes = [(0.00, 0.60, "Target scales with size\n\u03c4* \u221d r$^{b-1}$ \u2113$^{(b-1)/2}$", C["blue"]),
-         (0.00, 0.20, "Cells sense the pulse\nS = \u03c4$_{mean}$[1 + w\u03c6G(\u03b1)]", C["orange"]),
+         (0.00, 0.20, "Cells sense the pulse\nS = \u03c4$_{mean}$[1 + w$_1$\u03c6$_1$G(\u03b1)]", C["orange"]),
          (0.66, 0.42, "S = \u03c4*\none target,\nall mammals", C["green"])]
 for x, y, txt, c in boxes:
     ax.text(x, y, txt, transform=ax.transAxes, fontsize=6.6, va="bottom", ha="left",
@@ -104,18 +104,23 @@ ax.plot(lim, lim, "k-", lw=0.6); ax.fill_between(lim, np.array(lim) - np.log10(2
 ax.set(xlim=lim, ylim=lim, xlabel="Predicted flow, log$_{10}$ (mL s$^{-1}$)", ylabel="Measured flow, log$_{10}$ (mL s$^{-1}$)")
 ax.set_title("C  92 arteries, 9 species", loc="left", fontweight="bold")
 ax.legend(ncol=2, loc="upper left", fontsize=5.8, handletextpad=0.2, columnspacing=0.6)
-ax.text(0.97, 0.05, "grey band: factor 2", transform=ax.transAxes, ha="right", fontsize=6, color=C["grey"])
+ax.text(0.03, 0.56, "grey band: factor 2", transform=ax.transAxes, ha="left", fontsize=5.6, color=C["grey"])
+axi = ax.inset_axes([0.60, 0.10, 0.38, 0.30])
+axi.scatter(np.log10(rS * 1e3), ls_best, s=3, color=C["grey"], lw=0); axi.axhline(0, color="k", lw=0.5)
+for yy in (-np.log10(2), np.log10(2)): axi.axhline(yy, color="k", lw=0.3, ls=":")
+axi.set_xlabel("log$_{10}$ radius (mm)", fontsize=5.2, labelpad=1); axi.set_ylabel("log$_{10}$ measured/\npredicted", fontsize=5.2, labelpad=1)
+axi.tick_params(labelsize=5, length=2, pad=1); axi.set_ylim(-1, 1)
 ax = fig.add_subplot(gs[1, 1])
-ax.axvspan(0.55, 0.725, color=C["sky"], alpha=0.25, lw=0)
+ax.axvspan(0.64, 0.80, color=C["sky"], alpha=0.25, lw=0)
 ax.plot(bgrid, prof["pulsatile sensing"], "-", color=C["blue"], label="pulsatile sensing")
 ax.plot(bgrid, prof["mean shear only"], "--", color=C["grey"], label="mean shear only")
 ax.scatter([1.0], [np.sqrt((ls_murray ** 2).mean())], color=C["red"], zorder=5, s=18, label="Murray (b = 1, mean only)")
 for x, lab in ((2 / 3, "Rubner 2/3"), (0.75, "Kleiber 3/4")):
     ax.axvline(x, color="k", lw=0.4, ls=":"); ax.text(x, ax.get_ylim()[1] if False else 0.02, "", fontsize=6)
 ax.set(xlabel="Maintenance-cost exponent b", ylabel="Error, rms log$_{10}$ \u03a3")
-ax.text(0.98, 0.35, "cross-species data fix b;\npulse is required by\nFigs. 2C\u2013D, 3, 4", transform=ax.transAxes, ha="right", fontsize=5.8, color=C["grey"])
-ax.set_title("D  The data fix b near 2/3", loc="left", fontweight="bold")
-ax.legend(loc="upper left", fontsize=6); ax.text(0.56, 0.55, "95% CI\n(by study)", transform=ax.get_xaxis_transform(), color=C["blue"], fontsize=5.8)
+ax.text(0.98, 0.35, "cross-species data fix b;\nthe pulse rests on\nFigs. 2C\u2013D, 3", transform=ax.transAxes, ha="right", fontsize=5.8, color=C["grey"])
+ax.set_title("D  b lies between 2/3 and 3/4", loc="left", fontweight="bold")
+ax.legend(loc="upper left", fontsize=6); ax.text(0.65, 0.55, "95% CI\n(by study)", transform=ax.get_xaxis_transform(), color=C["blue"], fontsize=5.8)
 ax.text(2/3, 0.02, "2/3", transform=ax.get_xaxis_transform(), fontsize=5.8); ax.text(0.755, 0.02, "3/4", transform=ax.get_xaxis_transform(), fontsize=5.8)
 fig.savefig(os.path.join(OUT, "rsif_fig1.png"), bbox_inches="tight", dpi=300); fig.savefig(os.path.join(OUT, "rsif_fig1.tif"), bbox_inches="tight", dpi=600, pil_kwargs={"compression": "tiff_lzw"}); fig.savefig(os.path.join(OUT, "rsif_fig1.pdf"), bbox_inches="tight")
 print("fig1", flush=True)
@@ -138,7 +143,7 @@ ax.axhline(1, color="k", lw=0.6)
 meds = D.assign(s=10 ** ls_best).groupby("species").agg(M=("M", "median"), s=("s", "median"))
 ax.plot(meds.M, meds.s, "kD", ms=4)
 ax.set(xscale="log", yscale="log", ylim=(0.1, 10), xlabel="Body mass (kg)", ylabel="\u03a3 = sensed shear / target")
-ax.set_title("B  Normalized: collapse near 1", loc="left", fontweight="bold")
+ax.set_title("B  Normalised: no trend with body mass", loc="left", fontweight="bold")
 ax.text(0.03, 0.9, f"variance removed: {100 * (1 - ls_best.var() / np.log10(tau).var()):.0f}%", transform=ax.transAxes, fontsize=6.5)
 ax.legend(ncol=3, loc="lower right", fontsize=5.6, handletextpad=0.1, columnspacing=0.4)
 ax = axs[1, 0]
@@ -154,13 +159,14 @@ ax.text(0.02, 0.77, f"variation across arteries: mean {cv(mean_y):.0f}%,\nwith p
         transform=ax.transAxes, fontsize=6, ha="left", va="top")
 ax.set_title("C  Human arteries share one signal", loc="left", fontweight="bold"); ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.0))
 ax = axs[1, 1]
-ws = np.linspace(0, 1.2, 61); w70 = 2 * np.pi * 70 / 60
-Sf = lambda r, phi, w: 1 + w * phi * (np.sqrt(1) * 0 + G_tube(alpha_of(r, 70))[0])
-ratio = [(0.0033 ** (B - 1) / 0.0039 ** (B - 1)) * Sf(0.0039, PHI_HIGH, w) / Sf(0.0033, PHI_LOW, w) for w in ws]
-ax.axhspan(2.2, 4.3, color=C["sky"], alpha=0.3, lw=0, label="measured (Reneman 2008)")
-ax.plot(ws, ratio, color=C["blue"], label="predicted, one target")
-ax.axvspan(0.32, 0.43, color=C["orange"], alpha=0.2, lw=0); ax.text(0.33, 0.6, "in vitro\nweight", fontsize=6, color=C["orange"])
-ax.set(xlabel="Weight of the pulsatile component, w", ylabel="Carotid / femoral mean shear", ylim=(0, 5.5))
+pf = np.linspace(0.2, 2.4, 80)
+Sf = lambda r, phi: 1 + W * phi * G_tube(alpha_of(r, 70))[0]
+ratio = [(0.0033 ** (B - 1) / 0.0039 ** (B - 1)) * Sf(0.0039, p) / Sf(0.0033, PHI_CAL) for p in pf]
+ax.axhspan(2.2, 4.3, color=C["sky"], alpha=0.3, lw=0, label="measured range [6]")
+ax.plot(pf, ratio, color=C["blue"], label="predicted, w$_1$ from cultured cells")
+for xv, lab_ in ((PHI_HIGH, "ref. 30"), (float(SN.PV["limb arteries, Klein 2003"]), "ref. 31")):
+    ax.axvline(xv, color="k", lw=0.5, ls=":"); ax.text(xv + 0.03, 0.25, lab_, fontsize=5.8, rotation=90, va="bottom")
+ax.set(xlabel="First harmonic of femoral flow / mean, \u03c6$_1$", ylabel="Carotid / femoral mean shear", ylim=(0, 5.5))
 ax.set_title("D  Pulsatility sets the bed ratio", loc="left", fontweight="bold"); ax.legend(loc="upper left")
 fig.savefig(os.path.join(OUT, "rsif_fig2.png"), bbox_inches="tight", dpi=300); fig.savefig(os.path.join(OUT, "rsif_fig2.tif"), bbox_inches="tight", dpi=600, pil_kwargs={"compression": "tiff_lzw"}); fig.savefig(os.path.join(OUT, "rsif_fig2.pdf"), bbox_inches="tight")
 print("fig2", flush=True)
@@ -217,7 +223,7 @@ ax.bar(k - 0.2, spec["young"], 0.38, color=C["blue"], label="young"); ax.bar(k +
 ax.set(xlabel="Harmonic", ylabel="Amplitude / mean flow"); ax.legend()
 ax.set_title("B  Harmonic spectra", loc="left", fontweight="bold")
 ax = fig.add_subplot(gs[1, 0])
-yv = H[(H.vessel == "ICA") & (H.group == "young")].sensed_factor_feaver.iloc[0]; ov = H[(H.vessel == "ICA") & (H.group == "older")].sensed_factor_feaver.iloc[0]
+yv = H[(H.vessel == "ICA") & (H.group == "young")].sensed_over_mean.iloc[0]; ov = H[(H.vessel == "ICA") & (H.group == "older")].sensed_over_mean.iloc[0]
 ratio_wss = yv / ov; rad_fixed = ratio_wss ** (-1 / (2 + B)); rad_meas = (1 / ratio_wss * 245 / 274) ** (1 / (2 + B))
 ax.bar([0, 1], [100 * (ratio_wss - 1), 100 * (rad_meas - 1)], color=[C["grey"], C["green"]])
 ax.errorbar([1], [100 * (rad_meas - 1) / 2 + 100 * (rad_fixed - 1) / 2], yerr=[[100 * (rad_meas - rad_fixed) / 2 * -1]], fmt="none", ecolor="k", lw=0.6) if False else None
@@ -230,7 +236,7 @@ HRt = pd.read_csv(os.path.join(ROOT, "results", "hr_prediction.tsv"), sep="\t")
 hr_eff = dict(zip(["aorta", "carotid", "femoral", "0.5 mm"], HRt.radius_change_pct_plus20bpm.tolist()))
 ax.bar(range(4), list(hr_eff.values()), color=[C["purple"], C["purple"], C["purple"], C["grey"]])
 ax.set_xticks(range(4)); ax.set_xticklabels(list(hr_eff.keys()), rotation=30, ha="right")
-ax.set(ylabel="Radius change (%)\n+20 bpm, fixed flow"); ax.set_title("D  Heart rate by size", loc="left", fontweight="bold")
+ax.set(ylabel="Radius change (%)\n+20 bpm, fixed flow"); ax.set_title("D  Heart rate by artery", loc="left", fontweight="bold")
 ax = fig.add_subplot(gs[1, 2])
 Aa = np.linspace(0, 2.5, 101); tt_ = np.linspace(0, 2 * np.pi, 800, endpoint=False)
 laws = {"mean + amplitude": 1 + Aa, "root-mean-square": np.sqrt(1 + Aa ** 2 / 2),

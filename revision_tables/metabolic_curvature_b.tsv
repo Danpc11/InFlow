@@ -1,0 +1,4 @@
+metabolic_scenario	b_all	CI_all	rms_all	b_small_lt10kg	CI_small	n_small	b_large_ge10kg	CI_large	n_large
+Kleiber 3/4	0.74	0.640-0.795	0.276	0.715	0.595-0.775	33	0.835	0.580-1.000	59
+Rubner 2/3	0.74	0.647-0.793	0.276	0.72	0.602-0.785	33	0.83	0.635-0.950	59
+curved 2/3 -> 3/4 (break 10 kg)	0.74	0.645-0.798	0.276	0.72	0.600-0.780	33	0.835	0.632-0.950	59
