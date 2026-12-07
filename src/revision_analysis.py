@@ -33,7 +33,8 @@ os.makedirs(a.out, exist_ok=True)
 
 MU, RHO = 4e-3, 1060.0
 Q_H, M_H, HR_H, L0_H = 88e-6, 70.0, 70.0, 0.30
-W1, PHI_LOW, PHI_LIMB = 2.9, 0.274, 0.8
+W1, PHI_LOW, PHI_LIMB = 2.9, 0.274, 0.8      # PHI_LOW, PHI_LIMB: values of the first submission (comparison only)
+CALPHI = PHI_LOW                               # phi1 at the calibration vessel (human common carotid); reset below
 AORTA = {"abdominal aorta", "supraceliac aorta"}
 LIMB = {"femoral", "superficial femoral", "brachial", "iliac", "interdigital", "lateral digital"}
 LN10 = np.log(10)
@@ -77,9 +78,9 @@ def A_matrix(w, phis, phi_low=PHI_LOW, mu=MU, r=None, Q=None, bgrid=BG):
     return A, kap
 
 
-def log_tau0_cal(w, idx=None, phi_low=PHI_LOW, r=None, Q=None, bgrid=BG):
+def log_tau0_cal(w, idx=None, phi_low=None, r=None, Q=None, bgrid=BG):
     """log10 tau0 that places the median human common carotid (of the rows idx) at Sigma = 1."""
-    r = rS if r is None else r; Q = QS if Q is None else Q
+    r = rS if r is None else r; Q = QS if Q is None else Q; phi_low = CALPHI if phi_low is None else phi_low
     m = (species == "Homo sapiens") & (D.artery.values == "common carotid")
     if idx is not None:
         mm = np.zeros(n, bool); mm[idx] = True; m &= mm
@@ -109,7 +110,16 @@ ALL = np.arange(n)
 out = {}
 
 # ---------------------------------------------------------------- baseline (reproduces the submitted numbers)
-PH = phis_of()
+PH_SUB = phis_of()                                   # first submission: 0.274 low resistance, 0.8 limb and aorta
+# main configuration: phi1 measured by vessel and, for the infrarenal aorta, by species (data/phi1_by_vessel.tsv)
+PV = pd.read_csv(os.path.join(HERE, "..", "data", "phi1_by_vessel.tsv"), sep="\t").set_index("vessel").phi1
+artv = D.artery.values; is_cca = artv == "common carotid"
+PH = np.full(n, float(PV.iloc[1]))
+PH[is_cca] = PV["common carotid"]; PH[artv == "supraceliac aorta"] = PV["supraceliac aorta"]
+PH[artv == "abdominal aorta"] = PV["abdominal aorta"]; PH[is_limb] = PV["limb arteries"]
+for key_, sp_ in (("abdominal aorta, rat", "Rattus norvegicus"), ("abdominal aorta, mouse", "Mus musculus")):
+    PH[(artv == "abdominal aorta") & (species == sp_)] = PV[key_]
+PHI_CCA = float(PV["common carotid"]); CALPHI = PHI_CCA
 A29, K = A_matrix(W1, PH); A0, _ = A_matrix(0.0, PH)
 C29, C0 = log_tau0_cal(W1), log_tau0_cal(0.0)
 i29, lt29 = fit(A29, K, ALL, C29); E29 = A29[i29] - K[i29] * lt29
@@ -200,7 +210,7 @@ print("\nout-of-sample error by left-out species\n", PS.to_string())
 
 # ---------------------------------------------------------------- R1.3 paired cluster bootstrap
 rng = np.random.default_rng(23)
-A29n, _ = A_matrix(W1, phis_of(phi_limb=PHI_LOW)); A0n = A0      # one phi1 for all arteries: isolates G(alpha)
+A29n, _ = A_matrix(W1, phis_of(phi_limb=PHI_LOW)); C29n = log_tau0_cal(W1, phi_low=PHI_LOW); A0n = A0      # one phi1 for all arteries: isolates G(alpha)
 
 
 def paired(groups, Aw, Cw, free, refit=True):
@@ -230,7 +240,7 @@ def point(Aw, Cw, free):
 
 
 rows = []
-for lab, Aw, Cw in (("phi1 by territory (0.27 / 0.8)", A29, C29), ("one phi1 for all arteries (0.27)", A29n, C29)):
+for lab, Aw, Cw in (("phi1 by vessel and species (measured)", A29, C29), ("one phi1 for all arteries (0.27)", A29n, C29n)):
     for free in (False, True):
         p = point(Aw, Cw, free)
         for gname, groups in (("study", study), ("species", species)):
@@ -287,7 +297,7 @@ print(S.groupby("territory").logS.agg(n="size", median_Sigma=lambda v: 10 ** np.
 rows = []
 for pa in (0.274, 0.5, 0.8, 1.0, 1.5, 2.0):
     for pl in (0.274, 0.6, 0.8, 1.0, 1.6):
-        Ax, _ = A_matrix(W1, phis_of(phi_limb=pl, phi_aorta=pa)); i, lt = fit(Ax, K, ALL, C29); e = Ax[i] - K[i] * lt
+        phx = PH.copy(); phx[is_limb] = pl; phx[is_aorta] = pa; Ax, _ = A_matrix(W1, phx); i, lt = fit(Ax, K, ALL, C29); e = Ax[i] - K[i] * lt
         rows.append(dict(phi1_aorta=pa, phi1_limb=pl, b=BG[i], rms_log_sigma=round(rms(e), 3),
                          median_Sigma_low=round(10 ** np.median(e[~high]), 2), median_Sigma_limb=round(10 ** np.median(e[is_limb]), 2),
                          median_Sigma_aorta=round(10 ** np.median(e[is_aorta]), 2)))
@@ -320,8 +330,8 @@ def tree_r(M, frac, phi, w=W1, b=None, tau0=None):
 
 
 Mg = np.exp(np.linspace(np.log(0.023), np.log(652), 40)); rows = []
-for art, frac, phi, names in (("abdominal aorta", 0.30, PHI_LIMB, AORTA), ("common carotid", 0.082, PHI_LOW, {"common carotid"}),
-                              ("internal carotid", 0.05, PHI_LOW, {"internal carotid"}), ("femoral", 0.041, PHI_LIMB, {"femoral"})):
+for art, frac, phi, names in (("abdominal aorta", 0.30, float(PV["abdominal aorta"]), AORTA), ("common carotid", 0.082, PHI_CCA, {"common carotid"}),
+                              ("internal carotid", 0.05, PHI_LOW, {"internal carotid"}), ("femoral", 0.041, float(PV["limb arteries"]), {"femoral"})):
     rt = np.array([tree_r(M, frac, phi) for M in Mg]); rt0 = np.array([tree_r(M, frac, phi, 0.0, BG[i0], 10 ** lt0_) for M in Mg])
     m = D.artery.isin(names).values; ok = m.sum() >= 4 and len(set(species[m])) >= 3
     sl = lambda yy: float(np.polyfit(np.log(Mm[m]), np.log(yy[m]), 1)[0]) if ok else np.nan
@@ -362,7 +372,7 @@ def mu_rel_vivo(Dm):
     return mu_rel_vitro(Dp) * (Dm / Dp) ** 4
 
 
-rows = [dict(viscosity="constant 4 mPa s (submitted)", b=BG[i29], rms_log_sigma=round(rms(E29), 3))]
+rows = [dict(viscosity="constant 4 mPa s (main)", b=BG[i29], rms_log_sigma=round(rms(E29), 3))]
 for nm, f in (("Pries et al. 1992, in vitro, by diameter", mu_rel_vitro), ("Pries & Secomb 2005, in vivo (asymptotic layer, D50 = 100 um), by diameter", mu_rel_vivo)):
     mu = MU * f(2e6 * rS) / f(2e4); Ax, _ = A_matrix(W1, PH, mu=mu); i, lt = fit(Ax, K, ALL, C29)
     rows.append(dict(viscosity=nm, b=BG[i], rms_log_sigma=round(rms(Ax[i] - K[i] * lt), 3)))
@@ -408,8 +418,11 @@ ivf, ltvf = fit(Av, K, ALL, None); Evf = Av[ivf] - K[ivf] * ltvf
 grp = np.where(is_aorta, "aorta", np.where(is_limb, "limb", np.where(is_cca, "common carotid", "other low resistance")))
 print(f"\nR1.4 vessel-matched phi1: b = {BG[iv]:.3f} (tau0 calibrated), rms log10 Sigma = {rms(Ev):.3f}, variance removed = "
       f"{100 * (1 - Ev.var() / S.logtau.var(ddof=0)):.0f}%; tau0 fitted: b = {BG[ivf]:.3f}, rms = {rms(Evf):.3f}")
+As_, _ = A_matrix(W1, PH_SUB); Cs_ = log_tau0_cal(W1, phi_low=PHI_LOW); is_, ls_ = fit(As_, K, ALL, Cs_); Es = As_[is_] - K[is_] * ls_
+isf_, lsf_ = fit(As_, K, ALL, None); Esf = As_[isf_] - K[isf_] * lsf_
+print(f"first submission: b = {BG[is_]:.3f}, rms = {rms(Es):.3f}")
 rows = []
-for lab_, E_, Efree in (("submitted (0.27 low resistance, 0.8 limb and aorta)", E29, insample[MODELS[4][0]]), ("vessel-matched", Ev, Evf)):
+for lab_, E_, Efree in (("submitted (0.27 low resistance, 0.8 limb and aorta)", Es, Esf), ("vessel-matched", Ev, Evf)):
     for g in ("common carotid", "other low resistance", "limb", "aorta"):
         m = grp == g
         rows.append(dict(phi1=lab_, territory=g, n=int(m.sum()), median_Sigma_tau0_calibrated=round(10 ** np.median(E_[m]), 2),
@@ -441,7 +454,7 @@ print(f"   out of sample: leave one species out {rms(cv_model(Av, species, PHI_C
 bv = BG[iv]; Sf = lambda r, phi: 1 + W1 * phi * G_tube(alpha(np.array([r]), 70.0))[0]
 ratio = lambda b_, pc, pf: (0.0033 ** (b_ - 1)) / (0.0039 ** (b_ - 1)) * Sf(0.0039, pf) / Sf(0.0033, pc)
 print(f"   predicted carotid-to-femoral ratio of mean shear: {ratio(bv, PHI_CCA, PV['limb arteries']):.2f} with the measured waveforms "
-      f"(submitted: {ratio(BG[i29], PHI_LOW, PHI_LIMB):.2f}); measured 2.2-4.3 (ref. 6), 3.0 (Song et al. 2022)")
+      f"(submitted: {ratio(BG[is_], PHI_LOW, PHI_LIMB):.2f}); measured 2.2-4.3 (ref. 6), 3.0 (Song et al. 2022)")
 print(f"   sensed / mean shear at the human common carotid: {Sf(0.0033, PHI_CCA):.2f} (submitted {Sf(0.0033, PHI_LOW):.2f}); "
       f"common femoral {Sf(0.0039, PV['limb arteries']):.2f}; infrarenal aorta (r 6.5 mm) {Sf(0.0065, PV['abdominal aorta']):.2f}")
 
@@ -455,8 +468,18 @@ for g_ in ("aorta",):
 # ---------------------------------------------------------------- R1.7 measured viscosity by species (Windberger et al. 2003)
 WB = pd.read_csv(os.path.join(HERE, "..", "data", "windberger2003_wbv.tsv"), sep="\t").set_index("species").WBV_94s_mPa_s
 mu_s = MU * np.array([WB[s] / WB["Homo sapiens"] for s in species])
-for lab_, ph_, cal in (("submitted phi1", PH, PHI_LOW), ("vessel-matched phi1", ph_v, PHI_CCA)):
+for lab_, ph_, cal in (("submitted phi1", PH_SUB, PHI_LOW), ("vessel-matched phi1", ph_v, PHI_CCA)):
     Ax, _ = A_matrix(W1, ph_, mu=mu_s); cx = log_tau0_cal(W1, phi_low=cal); i, lt = fit(Ax, K, ALL, cx)
     print(f"R1.7 species viscosity from Windberger et al. 2003 (94 s-1, Hct 40%, relative to human), {lab_}: b = {BG[i]:.3f}, "
           f"rms log10 Sigma = {rms(Ax[i] - K[i] * lt):.3f}")
 print("   viscosity relative to human:", {s.split()[0]: round(float(WB[s] / WB['Homo sapiens']), 2) for s in WB.index})
+
+# ---------------------------------------------------------------- range of the first harmonic in vivo against the in vitro experiment
+FV = pd.read_csv(os.path.join(HERE, "..", "data", "feaver2013_tableS1.tsv"), sep="\t")
+hr_ = HR_H * (Mm / M_H) ** -0.25; t1 = 4 * MU * QS / (np.pi * rS ** 3) * PH * G_tube(alpha(rS, hr_))          # Pa
+a1max = FV.A1.max() / 10                                                                                     # dyn/cm2 -> Pa
+RG = pd.DataFrame({"species": species, "first_harmonic_Pa": t1}).groupby("species").first_harmonic_Pa.agg(n="size", median="median", max="max").round(2)
+RG.to_csv(os.path.join(a.out, "revision_harmonic_range.tsv"), sep="\t")
+print(f"\nFirst harmonic of wall shear in vivo: median {np.median(t1):.2f} Pa, range {t1.min():.2f}-{t1.max():.1f} Pa; {(t1 > a1max).sum()} of {n} "
+      f"measurements exceed the largest amplitude tested in vitro ({a1max:.2f} Pa; Feaver et al. 2013)")
+print(RG.to_string())
