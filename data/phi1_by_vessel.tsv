@@ -1,0 +1,6 @@
+vessel	phi1	status	source	note
+common carotid	0.530	measured	Holdsworth et al. 1999 Physiol Meas 20:219, fig. 11 (digitised curve; mean 6.04 vs 6.0 mL/s reported)	17 young adults; flow derived from centreline velocity by the Womersley solution
+internal carotid, vertebral and other low-resistance arteries	0.274	measured	Ford et al. 2005 Physiol Meas 26:477, table 2 (mean of ICA 0.253 and VA 0.295)	17 young adults
+supraceliac aorta	1.277	measured	Les et al. 2010 Cardiovasc Eng Technol 1:39, fig. 4 (tabulated, 24 frames)	36 patients with small abdominal aortic aneurysm, 71 years; not healthy young adults
+abdominal aorta	2.042	measured	Les et al. 2010 Cardiovasc Eng Technol 1:39, fig. 4 (tabulated, 24 frames)	36 patients with small abdominal aortic aneurysm, 71 years; infrarenal level
+limb arteries	1.675	measured	Klein et al. 2003 J Vasc Surg 38:1060, fig. 1B (digitised markers, 20 phases)	one healthy subject, common femoral artery

@@ -390,3 +390,63 @@ for sd in (0.05, 0.10, 0.20):
 T8 = pd.DataFrame(rows); T8.to_csv(os.path.join(a.out, "revision_R1_8_radius_error.tsv"), sep="\t", index=False)
 print("\nR1.8 radius error added to the measured radii (b re-estimated; baseline b = %.3f)\n" % BG[i29], T8.to_string(index=False))
 print(f"sd of log10 r across the 92 measurements = {x.std():.2f} (a 10% error is {np.log10(1.1):.3f})")
+
+# ---------------------------------------------------------------- R1.4 vessel-matched waveforms (data/phi1_by_vessel.tsv)
+PV = pd.read_csv(os.path.join(HERE, "..", "data", "phi1_by_vessel.tsv"), sep="\t").set_index("vessel").phi1
+art = D.artery.values
+is_cca = art == "common carotid"
+ph_v = np.full(n, float(PV.iloc[1]))
+ph_v[is_cca] = PV["common carotid"]; ph_v[art == "supraceliac aorta"] = PV["supraceliac aorta"]
+ph_v[art == "abdominal aorta"] = PV["abdominal aorta"]; ph_v[is_limb] = PV["limb arteries"]
+PHI_CCA = float(PV["common carotid"])
+Av, _ = A_matrix(W1, ph_v); Cv = log_tau0_cal(W1, phi_low=PHI_CCA)
+iv, ltv = fit(Av, K, ALL, Cv); Ev = Av[iv] - K[iv] * ltv
+ivf, ltvf = fit(Av, K, ALL, None); Evf = Av[ivf] - K[ivf] * ltvf
+grp = np.where(is_aorta, "aorta", np.where(is_limb, "limb", np.where(is_cca, "common carotid", "other low resistance")))
+print(f"\nR1.4 vessel-matched phi1: b = {BG[iv]:.3f} (tau0 calibrated), rms log10 Sigma = {rms(Ev):.3f}, variance removed = "
+      f"{100 * (1 - Ev.var() / S.logtau.var(ddof=0)):.0f}%; tau0 fitted: b = {BG[ivf]:.3f}, rms = {rms(Evf):.3f}")
+rows = []
+for lab_, E_, Efree in (("submitted (0.27 low resistance, 0.8 limb and aorta)", E29, insample[MODELS[4][0]]), ("vessel-matched", Ev, Evf)):
+    for g in ("common carotid", "other low resistance", "limb", "aorta"):
+        m = grp == g
+        rows.append(dict(phi1=lab_, territory=g, n=int(m.sum()), median_Sigma_tau0_calibrated=round(10 ** np.median(E_[m]), 2),
+                         median_Sigma_tau0_fitted=round(10 ** np.median(Efree[m]), 2), rms_log_sigma=round(rms(E_[m]), 3)))
+T4c = pd.DataFrame(rows); T4c.to_csv(os.path.join(a.out, "revision_R1_4_vessel_matched.tsv"), sep="\t", index=False)
+print(T4c.to_string(index=False))
+for gname, groups in (("study", study), ("species", species)):
+    u = np.unique(groups); gi = [np.where(groups == k)[0] for k in u]; bs, dA, d3 = [], [], []
+    for _ in range(a.boot):
+        idx = np.concatenate([gi[j] for j in rng.integers(0, len(u), len(u))])
+        i1, l1 = fit(Av, K, idx, Cv); i0b, l0b = fit(A0, K, idx, C0)
+        e1 = Av[i1, idx] - K[i1] * l1; e0 = A0[i0b, idx] - K[i0b] * l0b; b3 = big3[idx]
+        bs.append(BG[i1]); dA.append(rms(e0) - rms(e1)); d3.append(rms(e0[b3]) - rms(e1[b3]) if b3.any() else np.nan)
+    print(f"   by {gname}: b 95% CI {np.percentile(bs, 2.5):.3f}-{np.percentile(bs, 97.5):.3f}; rms(w1 = 0) - rms(w1 = 2.9): all "
+          f"{rms(E0) - rms(Ev):+.3f} ({np.percentile(dA, 2.5):+.3f} to {np.percentile(dA, 97.5):+.3f}); alpha > 3 "
+          f"{rms(E0[big3]) - rms(Ev[big3]):+.3f} ({np.nanpercentile(d3, 2.5):+.3f} to {np.nanpercentile(d3, 97.5):+.3f})")
+
+
+def cv_model(Am, groups, cal_phi):
+    out_ = np.empty(n)
+    for g in np.unique(groups):
+        te = np.where(groups == g)[0]; tr = np.where(groups != g)[0]
+        c = log_tau0_cal(W1, tr, phi_low=cal_phi); i, lt = fit(Am, K, tr, c); out_[te] = Am[i, te] - K[i] * lt
+    return out_
+
+
+print(f"   out of sample: leave one species out {rms(cv_model(Av, species, PHI_CCA)):.3f}, leave one study out {rms(cv_model(Av, study, PHI_CCA)):.3f} "
+      f"(allometric regression {rms(cv_sp[MODELS[5][0]]):.3f}, {rms(cv_st[MODELS[5][0]]):.3f})")
+bv = BG[iv]; Sf = lambda r, phi: 1 + W1 * phi * G_tube(alpha(np.array([r]), 70.0))[0]
+ratio = lambda b_, pc, pf: (0.0033 ** (b_ - 1)) / (0.0039 ** (b_ - 1)) * Sf(0.0039, pf) / Sf(0.0033, pc)
+print(f"   predicted carotid-to-femoral ratio of mean shear: {ratio(bv, PHI_CCA, PV['limb arteries']):.2f} with the measured waveforms "
+      f"(submitted: {ratio(BG[i29], PHI_LOW, PHI_LIMB):.2f}); measured 2.2-4.3 (ref. 6), 3.0 (Song et al. 2022)")
+print(f"   sensed / mean shear at the human common carotid: {Sf(0.0033, PHI_CCA):.2f} (submitted {Sf(0.0033, PHI_LOW):.2f}); "
+      f"common femoral {Sf(0.0039, PV['limb arteries']):.2f}; infrarenal aorta (r 6.5 mm) {Sf(0.0065, PV['abdominal aorta']):.2f}")
+
+# ---------------------------------------------------------------- R1.7 measured viscosity by species (Windberger et al. 2003)
+WB = pd.read_csv(os.path.join(HERE, "..", "data", "windberger2003_wbv.tsv"), sep="\t").set_index("species").WBV_94s_mPa_s
+mu_s = MU * np.array([WB[s] / WB["Homo sapiens"] for s in species])
+for lab_, ph_, cal in (("submitted phi1", PH, PHI_LOW), ("vessel-matched phi1", ph_v, PHI_CCA)):
+    Ax, _ = A_matrix(W1, ph_, mu=mu_s); cx = log_tau0_cal(W1, phi_low=cal); i, lt = fit(Ax, K, ALL, cx)
+    print(f"R1.7 species viscosity from Windberger et al. 2003 (94 s-1, Hct 40%, relative to human), {lab_}: b = {BG[i]:.3f}, "
+          f"rms log10 Sigma = {rms(Ax[i] - K[i] * lt):.3f}")
+print("   viscosity relative to human:", {s.split()[0]: round(float(WB[s] / WB['Homo sapiens']), 2) for s in WB.index})
