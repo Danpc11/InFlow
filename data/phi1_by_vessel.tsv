@@ -1,6 +1,11 @@
 vessel	phi1	status	source	note
-common carotid	0.530	measured	Holdsworth et al. 1999 Physiol Meas 20:219, fig. 11 (digitised curve; mean 6.04 vs 6.0 mL/s reported)	17 young adults; flow derived from centreline velocity by the Womersley solution
+common carotid	0.530	measured	Holdsworth et al. 1999 Physiol Meas 20:219, fig. 11 (digitised curve; mean 6.04 vs 6.0 mL/s reported)	17 young adults, Doppler; Gwilliam et al. 2009 J Cereb Blood Flow Metab 29:1975, fig. 3 Aii (MRI) gives 0.51
 internal carotid, vertebral and other low-resistance arteries	0.274	measured	Ford et al. 2005 Physiol Meas 26:477, table 2 (mean of ICA 0.253 and VA 0.295)	17 young adults
-supraceliac aorta	1.277	measured	Les et al. 2010 Cardiovasc Eng Technol 1:39, fig. 4 (tabulated, 24 frames)	36 patients with small abdominal aortic aneurysm, 71 years; not healthy young adults
-abdominal aorta	2.042	measured	Les et al. 2010 Cardiovasc Eng Technol 1:39, fig. 4 (tabulated, 24 frames)	36 patients with small abdominal aortic aneurysm, 71 years; infrarenal level
-limb arteries	1.675	measured	Klein et al. 2003 J Vasc Surg 38:1060, fig. 1B (digitised markers, 20 phases)	one healthy subject, common femoral artery
+supraceliac aorta	1.277	measured	Les et al. 2010 Cardiovasc Eng Technol 1:39, fig. 4 (tabulated, 24 frames)	36 patients with small abdominal aortic aneurysm, 71 years; no healthy tabulated waveform found
+abdominal aorta	1.874	measured	Greve et al. 2006 Am J Physiol Heart Circ Physiol 291:H1700, fig. 4C (read at the plotted points; mean 860 vs 856.5 mL/min reported)	5 healthy humans, infrarenal, 56 bpm; used for human and for species without their own waveform
+abdominal aorta, rat	1.179	measured	Greve et al. 2006, fig. 4B (mean 35.9 vs 35.7 mL/min reported)	5 rats, infrarenal, 359 bpm
+abdominal aorta, mouse	1.001	measured	Greve et al. 2006, fig. 4A (mean 2.83 vs 2.8 mL/min reported)	5 mice, infrarenal, 504 bpm
+limb arteries	1.09	measured	Patel et al. 1965 J Appl Physiol 20:459, table 3 (median of 10 control records, range 0.54-3.41)	femoral artery, 4 catheterised patients; Klein et al. 2003 J Vasc Surg 38:1060, fig. 1B gives 1.675 in one healthy subject
+abdominal aorta, aneurysm patients	2.042	measured	Les et al. 2010, fig. 4 (tabulated)	not used in the fit; for comparison
+limb arteries, Klein 2003	1.675	measured	Klein et al. 2003 J Vasc Surg 38:1060, fig. 1B (digitised markers, 20 phases)	one healthy subject, common femoral artery; sensitivity
+ascending aorta	1.79	measured	Patel et al. 1965, table 2 (three patients: 1.79, 1.63, 2.08)	not used: no ascending aortic measurement among the 92

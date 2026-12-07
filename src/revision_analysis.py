@@ -358,12 +358,12 @@ def mu_rel_vitro(Dm):
 
 
 def mu_rel_vivo(Dm):
-    W = np.where(Dm > 2.4, 2.6 * (Dm - 2.4) / (Dm + 10.5 - 4.8), 0.0); Dp = np.maximum(Dm - 2 * W, 1.0)
+    W = np.where(Dm > 2.4, 2.6 * (Dm - 2.4) / (Dm + 100.0 - 4.8), 0.0); Dp = np.maximum(Dm - 2 * W, 1.0)   # Pries & Secomb 2005, Eq. 8: Doff 2.4, D50 100, Wmax 2.6 um (Wpeak term omitted)
     return mu_rel_vitro(Dp) * (Dm / Dp) ** 4
 
 
 rows = [dict(viscosity="constant 4 mPa s (submitted)", b=BG[i29], rms_log_sigma=round(rms(E29), 3))]
-for nm, f in (("Pries et al. 1992, in vitro, by diameter", mu_rel_vitro), ("Pries & Secomb 2005, in vivo, by diameter", mu_rel_vivo)):
+for nm, f in (("Pries et al. 1992, in vitro, by diameter", mu_rel_vitro), ("Pries & Secomb 2005, in vivo (asymptotic layer, D50 = 100 um), by diameter", mu_rel_vivo)):
     mu = MU * f(2e6 * rS) / f(2e4); Ax, _ = A_matrix(W1, PH, mu=mu); i, lt = fit(Ax, K, ALL, C29)
     rows.append(dict(viscosity=nm, b=BG[i], rms_log_sigma=round(rms(Ax[i] - K[i] * lt), 3)))
 us = np.unique(species)
@@ -399,6 +399,9 @@ ph_v = np.full(n, float(PV.iloc[1]))
 ph_v[is_cca] = PV["common carotid"]; ph_v[art == "supraceliac aorta"] = PV["supraceliac aorta"]
 ph_v[art == "abdominal aorta"] = PV["abdominal aorta"]; ph_v[is_limb] = PV["limb arteries"]
 PHI_CCA = float(PV["common carotid"])
+for key_, sp_ in (("abdominal aorta, rat", "Rattus norvegicus"), ("abdominal aorta, mouse", "Mus musculus")):
+    if key_ in PV.index: ph_v[(art == "abdominal aorta") & (species == sp_)] = PV[key_]
+print("aortic measurements:", [(a_, s_.split()[0], round(float(p_), 2)) for a_, s_, p_ in zip(art[is_aorta], species[is_aorta], ph_v[is_aorta])])
 Av, _ = A_matrix(W1, ph_v); Cv = log_tau0_cal(W1, phi_low=PHI_CCA)
 iv, ltv = fit(Av, K, ALL, Cv); Ev = Av[iv] - K[iv] * ltv
 ivf, ltvf = fit(Av, K, ALL, None); Evf = Av[ivf] - K[ivf] * ltvf
@@ -441,6 +444,13 @@ print(f"   predicted carotid-to-femoral ratio of mean shear: {ratio(bv, PHI_CCA,
       f"(submitted: {ratio(BG[i29], PHI_LOW, PHI_LIMB):.2f}); measured 2.2-4.3 (ref. 6), 3.0 (Song et al. 2022)")
 print(f"   sensed / mean shear at the human common carotid: {Sf(0.0033, PHI_CCA):.2f} (submitted {Sf(0.0033, PHI_LOW):.2f}); "
       f"common femoral {Sf(0.0039, PV['limb arteries']):.2f}; infrarenal aorta (r 6.5 mm) {Sf(0.0065, PV['abdominal aorta']):.2f}")
+
+if "limb arteries, Klein 2003" in PV.index:
+    ph_k = ph_v.copy(); ph_k[is_limb] = PV["limb arteries, Klein 2003"]; Ak, _ = A_matrix(W1, ph_k); ik, ltk = fit(Ak, K, ALL, Cv); Ek = Ak[ik] - K[ik] * ltk
+    print(f"   sensitivity, limb phi1 = {PV['limb arteries, Klein 2003']} (Klein 2003): b = {BG[ik]:.3f}, rms = {rms(Ek):.3f}, median Sigma limb = "
+          f"{10 ** np.median(Ek[is_limb]):.2f}; carotid-to-femoral ratio {ratio(BG[ik], PHI_CCA, PV['limb arteries, Klein 2003']):.2f}")
+for g_ in ("aorta",):
+    print("   Sigma of each aortic measurement:", [(s_.split()[0], round(float(10 ** e_), 2)) for s_, e_ in zip(species[is_aorta], Ev[is_aorta])])
 
 # ---------------------------------------------------------------- R1.7 measured viscosity by species (Windberger et al. 2003)
 WB = pd.read_csv(os.path.join(HERE, "..", "data", "windberger2003_wbv.tsv"), sep="\t").set_index("species").WBV_94s_mPa_s
