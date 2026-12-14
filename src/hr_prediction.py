@@ -26,7 +26,7 @@ RC, QC = 0.0033, 7.4e-6; LC = 0.30 * 2 ** (-np.log2(88 / 7.4) / 3)
 tau0 = 4 * SA.MU * QC / (np.pi * RC ** 3) * (1 + w * SN.PHI_CAL * G_tube(alpha_of(RC, 70))[0]) / (RC ** (b - 1) * LC ** ((b - 1) / 2))
 rows = []
 for name, Q, L, phi in (("infrarenal aorta", 14.3e-6, 0.30 * 2 ** (-np.log2(88 / 14.3) / 3), SN.PHI_AORTA), ("common carotid", QC, LC, SN.PHI_CAL),
-                        ("femoral size", 5e-6, 0.30 * 2 ** (-np.log2(88 / 5) / 3), SN.PHI_LIMB), ("small artery 0.5 mm", 0.05e-6, 0.03, SN.PHI_TREE)):
+                        ("femoral size", 5e-6, 0.30 * 2 ** (-np.log2(88 / 5) / 3), SN.PHI_LIMB), ("small artery 0.4 mm", 0.05e-6, 0.03, SN.PHI_TREE)):
     e = np.log(radius(Q, L, 77, tau0, phi) / radius(Q, L, 63, tau0, phi)) / np.log(77 / 63)
     rows.append(dict(vessel=name, phi1=phi, radius_mm=round(radius(Q, L, 70, tau0, phi) * 1e3, 2), dlnr_dlnHR=round(e, 3),
                      radius_change_pct_plus20bpm=round(100 * ((90 / 70) ** e - 1), 1), mean_WSS_change_pct=round(100 * ((90 / 70) ** (-3 * e) - 1), 1)))

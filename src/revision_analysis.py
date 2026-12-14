@@ -306,7 +306,7 @@ print(f"\nR1.4 sensitivity to phi1 (n: low {int((~high).sum())}, limb {int(is_li
 print(f"b over the grid: {T4.b.min():.3f}-{T4.b.max():.3f}")
 rows = []
 for pl_ in (0.15, 0.274, 0.4, 0.577, 0.8, 1.0):                  # phi1 used to build the trees (low-resistance territory)
-    Ax, _ = A_matrix(W1, phis_of(phi_low=pl_), phi_low=pl_); cx = log_tau0_cal(W1, phi_low=pl_); i, lt = fit(Ax, K, ALL, cx)
+    Ax, _ = A_matrix(W1, np.where(high | is_cca, PH, pl_), phi_low=pl_); cx = log_tau0_cal(W1); i, lt = fit(Ax, K, ALL, cx)
     b = BG[i]; e = b - 1; k = 1 - e / 6
     rr = np.exp(np.linspace(np.log(0.75e-3), np.log(2e-3), 200)); sf = 1 + W1 * pl_ * G_tube(alpha(rr, 70.0))
     lnQ = ((2 + b) * np.log(rr) - np.log(sf)) / k
@@ -330,7 +330,7 @@ def tree_r(M, frac, phi, w=W1, b=None, tau0=None):
 
 
 Mg = np.exp(np.linspace(np.log(0.023), np.log(652), 40)); rows = []
-for art, frac, phi, names in (("abdominal aorta", 0.30, float(PV["abdominal aorta"]), AORTA), ("common carotid", 0.082, PHI_CCA, {"common carotid"}),
+for art, frac, phi, names in (("Aorta (pooled)", 0.30, float(PV["abdominal aorta"]), AORTA), ("common carotid", 0.082, PHI_CCA, {"common carotid"}),
                               ("internal carotid", 0.05, PHI_LOW, {"internal carotid"}), ("femoral", 0.041, float(PV["limb arteries"]), {"femoral"})):
     rt = np.array([tree_r(M, frac, phi) for M in Mg]); rt0 = np.array([tree_r(M, frac, phi, 0.0, BG[i0], 10 ** lt0_) for M in Mg])
     m = D.artery.isin(names).values; ok = m.sum() >= 4 and len(set(species[m])) >= 3

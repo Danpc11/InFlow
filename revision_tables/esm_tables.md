@@ -22,10 +22,9 @@ TABLE S4
 TABLE S5
 | Sensing law | R² | Parameters | AIC | Fitted values |
 |---|---|---|---|---|
-| Feaver regression (4 coefficients) | 0.876 | 4 | -41.36 | 3.66, 0.16, 0.63, 0.05 |
-| mean only (A0) | 0.49 | 3 | -15.02 | [2.778, -3156.014, 36447.347] |
-| linear: A0 + w A1 | 0.878 | 4 | -41.59 | [4.005, 1.465, -5.265, 2.865] |
-| linear: A0 + w A1 + v A2-8 | 0.885 | 5 | -40.79 | [4.818, 1.562, 4.426, 3.328, 0.148] |
+| Feaver regression (4 coefficients) | 0.876 | 4 | -41.36 | 3.66, -0.16, -0.63, 0.05 |
+| mean only (A0) | 0.49 | 3 | -15.02 | Poorly identified |
+| linear: A0 + w A1 | 0.878 | 4 | -41.59 | [4.005, 1.465, 5.265, 2.865] |
 | rms of 0th and 1st: sqrt(A0^2 + A1^2/2) | 0.83 | 3 | -36.99 | [4.371, 1.676, 0.883] |
 | peak shear (max of waveform) | 0.551 | 3 | -17.56 | [4.842, 1.724, 5.466] |
 
@@ -35,7 +34,7 @@ TABLE S6
 | infrarenal aorta | 1.874 | 7.84 | 0.225 | 5.8 | -15.6 |
 | common carotid | 0.53 | 3.3 | 0.118 | 3.0 | -8.5 |
 | femoral size | 1.09 | 3.52 | 0.156 | 4.0 | -11.1 |
-| small artery 0.5 mm | 0.274 | 0.4 | 0.0 | 0.0 | -0.0 |
+| small artery 0.4 mm | 0.274 | 0.4 | 0.0 | 0.0 | -0.0 |
 
 TABLE S7
 | b | Species | Radius (mm) | Model mean WSS (Pa) | Target ratio vs human carotid |
@@ -114,7 +113,7 @@ TABLE S9
 TABLE S10
 | artery | n | n_species | data_WSS_exponent | data_WSS_exponent_CI95_by_study | data_radius_exponent | data_flow_exponent | model_WSS_exponent | model_radius_exponent | model_WSS_exponent_w1_0 | WBE_WSS_exponent | WBE_radius_exponent |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| abdominal aorta | 7 | 5 | -0.47 | -1.12 to -0.35 | 0.41 | 0.76 | -0.31 | 0.35 | -0.16 | -0.375 | 0.375 |
+| Aorta (pooled) | 7 | 5 | -0.47 | -1.12 to -0.35 | 0.41 | 0.76 | -0.31 | 0.35 | -0.16 | -0.375 | 0.375 |
 | common carotid | 31 | 6 | -0.14 | -0.22 to -0.08 | 0.31 | 0.8 | -0.16 | 0.3 | -0.16 | -0.375 | 0.375 |
 | internal carotid | 7 | 1 |  |  |  |  | -0.13 | 0.29 | -0.16 | -0.375 | 0.375 |
 | femoral | 7 | 5 | -0.49 | -0.85 to -0.29 | 0.43 | 0.8 | -0.17 | 0.31 | -0.16 | -0.375 | 0.375 |

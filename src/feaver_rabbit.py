@@ -28,20 +28,19 @@ def fit(Sfun, npar_extra):
         p0 = [3.8, 1.3, s0] + [1.0] * npar_extra
         r = least_squares(res, p0)
         if best is None or r.cost < best.cost: best = r
-    rss = 2 * best.cost; k = 3 + npar_extra; n = len(y)
+    best.x[2:] = np.abs(best.x[2:]); rss = 2 * best.cost; k = 3 + npar_extra; n = len(y)
     return dict(R2=1 - rss / sst, AIC=n * np.log(rss / n) + 2 * k, params=np.round(best.x, 3).tolist(), k=k)
 
 
 laws = {
     "mean only (A0)": (lambda q: A0, 0),
     "linear: A0 + w A1": (lambda q: A0 + abs(q[0]) * A1, 1),
-    "linear: A0 + w A1 + v A2-8": (lambda q: A0 + abs(q[0]) * A1 + abs(q[1]) * A2, 2),
     "rms of 0th and 1st: sqrt(A0^2 + A1^2/2)": (lambda q: np.sqrt(A0 ** 2 + A1 ** 2 / 2), 0),
     "peak shear (max of waveform)": (lambda q: mx, 0),
 }
-rows = [dict(law="Feaver regression (4 coefficients)", R2=round(R2_feaver, 3), k=4, AIC=round(len(y) * np.log(((y - feaver) ** 2).sum() / len(y)) + 8, 2), params="3.66, 0.16, 0.63, 0.05")]
+rows = [dict(law="Feaver regression (4 coefficients)", R2=round(R2_feaver, 3), k=4, AIC=round(len(y) * np.log(((y - feaver) ** 2).sum() / len(y)) + 8, 2), params="3.66, -0.16, -0.63, 0.05")]
 for name, (fun, k) in laws.items():
-    r = fit(fun, k); rows.append(dict(law=name, R2=round(r["R2"], 3), k=r["k"], AIC=round(r["AIC"], 2), params=str(r["params"])))
+    r = fit(fun, k); rows.append(dict(law=name, R2=round(r["R2"], 3), k=r["k"], AIC=round(r["AIC"], 2), params="Poorly identified" if name == "mean only (A0)" else str(r["params"])))
 T = pd.DataFrame(rows); T.to_csv(os.path.join(a.out, "feaver_sensing_laws.tsv"), sep="\t", index=False)
 pd.set_option("display.width", 220); pd.set_option("display.max_colwidth", 60)
 print(T.to_string(index=False))

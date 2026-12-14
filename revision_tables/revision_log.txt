@@ -132,16 +132,16 @@ b over the grid: 0.725-0.765
 
 phi1 of the low-resistance territory (also used for coronary-sized vessels, r 0.75-2 mm)
   phi1_low     b  rms_log_sigma  coronary_flow_diameter_exponent
-    0.150 0.665          0.297                             2.50
-    0.274 0.680          0.273                             2.51
-    0.400 0.695          0.262                             2.53
-    0.577 0.710          0.258                             2.54
-    0.800 0.725          0.264                             2.55
-    1.000 0.730          0.275                             2.56
+    0.150 0.765          0.294                             2.64
+    0.274 0.740          0.276                             2.59
+    0.400 0.720          0.269                             2.56
+    0.577 0.695          0.271                             2.52
+    0.800 0.670          0.284                             2.48
+    1.000 0.655          0.298                             2.46
 
 R1.2 body-mass exponents (flow fraction of the model tree is fixed across species, Q0 ~ M^0.75)
            artery  n  n_species  data_WSS_exponent data_WSS_exponent_CI95_by_study  data_radius_exponent  data_flow_exponent  model_WSS_exponent  model_radius_exponent  model_WSS_exponent_w1_0  WBE_WSS_exponent  WBE_radius_exponent
- abdominal aorta  7          5              -0.47                  -1.12 to -0.35                  0.41                0.76               -0.31                   0.35                    -0.16            -0.375                0.375
+  Aorta (pooled)  7          5              -0.47                  -1.12 to -0.35                  0.41                0.76               -0.31                   0.35                    -0.16            -0.375                0.375
   common carotid 31          6              -0.14                  -0.22 to -0.08                  0.31                0.80               -0.16                   0.30                    -0.16            -0.375                0.375
 internal carotid  7          1                NaN                                                   NaN                 NaN               -0.13                   0.29                    -0.16            -0.375                0.375
          femoral  7          5              -0.49                  -0.85 to -0.29                  0.43                0.80               -0.17                   0.31                    -0.16            -0.375                0.375

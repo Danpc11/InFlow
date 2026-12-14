@@ -1,6 +1,12 @@
-# An Invariant Endothelial Flow Signal Across Species (InFlow)
+# Testing a size-dependent endothelial shear target across mammalian species (InFlow)
 
-Code and data to reproduce every number, figure and supplementary table of the manuscript *An invariant endothelial flow signal across species* (Journal of the Royal Society Interface, revised version). The sensing rule is S = mean shear x [1 + w1 phi1 G(alpha)], with w1 = 2.9 from cultured endothelium and phi1 (first harmonic of flow over the mean) measured for each vessel class (`data/phi1_by_vessel.tsv`). These constants are set in one place, `src/sensing.py`.
+Code and data to reproduce every number, figure and supplementary table of the manuscript *Testing a size-dependent endothelial shear target across mammalian species* (Journal of the Royal Society Interface, revised version). The sensing rule is S = mean shear x [1 + w1 phi1 G(alpha)], with w1 = 2.9 from cultured endothelium and phi1 (first harmonic of flow over the mean) measured for each vessel class (`data/phi1_by_vessel.tsv`). These constants are set in one place, `src/sensing.py`.
+
+## Revision R1
+
+The scripts, input data and numerical tables match the InFlow_R1.zip archive in Respuesta_v2. Figure 1C uses direct tree predictions (RMS log₁₀ flow error 0.301). Its inset shows the same residuals. Table S8 uses vessel-specific predictions at fixed tree length (in-sample RMS log₁₀ Σ 0.276). In the fold without human carotid measurements, the calibration constant is fitted on the training set. Calibrated bootstrap intervals condition on the original reference.
+
+The low-resistance sensitivity keeps the main carotid, aortic and limb inputs. The aortic mass exponent pools abdominal and supraceliac measurements. The small artery in the heart-rate analysis has radius 0.4 mm. The unverified A2_8 entry for ICS delete 1-2 is retained in the source data. We omit the higher-harmonic comparison from S5. The mean-only saturation parameters are poorly identified.
 
 ## Requirements
 
@@ -57,10 +63,10 @@ Key values produced by `./run_all.sh` (bootstrap seeds are fixed, so results are
 
 | Quantity | File | Value |
 |---|---|---|
-| Maintenance exponent b (w₁ = 2.9, measured φ₁) | `canonical_results.tsv` | 0.74, 95% CI 0.64–0.80 (studies) |
+| Maintenance exponent b (w₁ = 2.9, measured φ₁) | `canonical_results.tsv` | 0.74, 95% CI 0.640–0.805 (studies, conditional on calibration) |
 | 95% CI of b, bootstrap over species | `species_boot.tsv` | 0.69–0.82 |
 | rms log₁₀ Σ, in sample / leave-one-species-out / leave-one-study-out | `revision_R1_1_cross_validation.tsv` | 0.276 / 0.303 / 0.285 |
-| Same, allometric regression of flow on radius and mass | `revision_R1_1_cross_validation.tsv` | 0.292 / 0.301 / 0.307 |
+| Same, allometric regression of flow on radius | `revision_R1_1_cross_validation.tsv` | 0.292 / 0.301 / 0.307 |
 | Same, Murray's law | `revision_R1_1_cross_validation.tsv` | 0.491 (0.510 leave-one-species-out) |
 | Gain of the pulsatile term (paired bootstrap over studies) | `revision_R1_3_paired_bootstrap.tsv` | 0.016, 95% CI −0.036 to 0.077 |
 | Variance of log wall shear stress removed by Σ | `canonical_results.tsv` | 59% |
