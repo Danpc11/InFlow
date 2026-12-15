@@ -1,6 +1,6 @@
-# Testing a size-dependent endothelial shear target across mammalian species (InFlow)
+# An Invariant Endothelial Flow Signal Across Species (InFlow)
 
-Code and data to reproduce every number, figure and supplementary table of the manuscript *Testing a size-dependent endothelial shear target across mammalian species* (Journal of the Royal Society Interface, revised version). The sensing rule is S = mean shear x [1 + w1 phi1 G(alpha)], with w1 = 2.9 from cultured endothelium and phi1 (first harmonic of flow over the mean) measured for each vessel class (`data/phi1_by_vessel.tsv`). These constants are set in one place, `src/sensing.py`.
+Code and data to reproduce every number, figure and supplementary table of the manuscript *An invariant endothelial flow signal across species* (Journal of the Royal Society Interface, revised version). The sensing rule is S = mean shear x [1 + w1 phi1 G(alpha)], with w1 = 2.9 from cultured endothelium and phi1 (first harmonic of flow over the mean) measured for each vessel class (`data/phi1_by_vessel.tsv`). These constants are set in one place, `src/sensing.py`.
 
 ## Revision R1
 
